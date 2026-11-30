@@ -17,8 +17,13 @@
    والفرونت يستبدل البيانات التجريبية بطلبات حسبها. اعتُمدت من اختيارات الفرونت:
    التصنيفات · «الخدمات المطلوبة» (اختيارية) · روابط تغيير كلمة المرور وحذف الحساب · نسبة الإنجاز من المهام ·
    تبويبات العروض حسب مرحلة المناقصة · مراحل المشروع الخمس · صور التنفيذ (قراءة فقط) · محادثة المشروع.
-6. **الاشتراكات مؤجّلة بالكامل** (الشهر المجاني، الباقة، التحويل البنكي، جوال باي، الفواتير) رغم أن الفرونت بنى صفحاتها.
-   النشر مشروط **بالتوثيق فقط** في هذا السبرنت.
+6. **الاشتراكات — نسخة مبسّطة الآن، والكاملة لاحقاً:**
+   - **شهر مجاني (30 يوماً) من تاريخ إنشاء حساب المؤسسة.** بعده **لا تنشر مناقصة جديدة** إلا باشتراك فعّال.
+   - **الأدمن يفعّل الاشتراك يدوياً** (المؤسسة تدفع خارج المنصة وتتواصل مع الإدارة) — راجع S3-22.
+   - **مؤجّل:** التحويل البنكي ورفع الإيصال · جوال باي · الفواتير · إلغاء/استئناف التجديد · دعوات المزوّدين الخاصة.
+     عند بنائها لاحقاً تعبّئ نفس حقل `subscription_ends_at` بدل الأدمن — بدون تغيير قاعدة النشر.
+   - **النشر مشروط إذن بشرطين:** المؤسسة موثّقة **و** (ضمن الشهر المجاني **أو** اشتراكها فعّال).
+   - المناقصات المنشورة والمشاريع الجارية **تستمر** بعد انتهاء الاشتراك — المنع على النشر الجديد فقط.
 
 ---
 
@@ -28,7 +33,7 @@
 
 | المرحلة | القصص | الشاشات |
 |---|---|---|
-| **أ — المناقصات والعروض** | S3-01 … S3-08 | 3–19 |
+| **أ — المناقصات والعروض** | S3-01 … S3-08 + S3-22 (الاشتراك، لأن النشر يعتمد عليه) | 3–19 + صفحة «اشتراكي» في الفرونت |
 | **ب — المشاريع الجارية** | S3-09 … S3-13 | 20–28 |
 | **ج — الرئيسية والإشعارات والمراسلات والإعدادات** | S3-14 … S3-18 | 1، 2، 29–32، 37–39 |
 | **د — الشاشات المشتركة مع الحرفي** | S3-19 … S3-21 | 33–36 |
@@ -40,7 +45,7 @@
 
 | البند | السبب |
 |---|---|
-| «الاشتراكات» (الشهر المجاني · باقة المؤسسة · التحويل البنكي وتأكيد الأدمن · جوال باي · الفواتير) | **مؤجّلة بقرار الفريق.** الفرونت بنى صفحاتها (`subscription` و `subscription/bank`) — يجب أن **يعطّل شرط الاشتراك على النشر** حتى تُبنى، لأن الباك اند لن يطلبه |
+| الدفع داخل المنصة للاشتراك: التحويل البنكي ورفع الإيصال · جوال باي · الفواتير · إلغاء/استئناف التجديد | **مؤجّل بقرار الفريق.** الفرونت بنى صفحتها (`subscription/bank`) — حتى تُبنى، زر «اشترك الآن» يعرض «تواصل مع الإدارة لتفعيل الاشتراك» بدل الدفع. الشهر المجاني والتفعيل اليدوي **داخل السبرنت** (S3-22) |
 | endpoints جهة المزوّد | قرار الفريق — سبرنت داشبورد الحرفي |
 | «الاستفسارات» على المناقصة | يقدّمها المزوّد — سبرنت داشبورد الحرفي. العدّاد يُرجع `0` حالياً |
 | «تنزيل الملخص» (PDF للمناقصة) | يمكن للفرونت طباعة الصفحة؛ توليد PDF من السيرفر لاحقاً |
@@ -58,6 +63,8 @@
   (`TenderPolicy`, `OfferPolicy`, `ProjectPolicy`, `CorrespondencePolicy`) — مورد لمؤسسة أخرى → **403**.
 - **التوثيق:** middleware جديد `approved.account` يوضع على مسار `publish` فقط (راجع §5.4).
   المؤسسة بحالة `pending` أو `rejected` → 403 مع `code: "account_not_approved"`.
+- **الاشتراك:** middleware جديد `active.subscription` على مسار `publish` فقط، بعد `approved.account`.
+  الشهر المجاني منتهٍ ولا اشتراك فعّال → 403 مع `code: "subscription_required"`.
 - الأدوار الأخرى (عميل، حرفي، مقاول) لا تصل لأي مسار `/api/institution/*` → 403 من `role:institution`.
 
 ---
@@ -107,6 +114,7 @@
 **النشر:**
 
 1. middleware `approved.account` → المؤسسة موثّقة.
+1. middleware `active.subscription` → ضمن الشهر المجاني أو اشتراكها فعّال (S3-22).
 2. التحقق الكامل للحقول أعلاه → 422 مع أخطاء كل حقل.
 3. `status = open` · `published_at = now()` · توليد `reference_number`.
 4. سطر في سجل النشاط: «تم نشر العطاء بنجاح».
@@ -266,13 +274,13 @@
 
 | `projects.status` | التبويب في 20.png | المعنى |
 |---|---|---|
-| `awaiting_start` | بانتظار التأكيد | بانتظار طلب بدء التنفيذ من المزوّد أو اعتماده من المؤسسة |
-| `in_progress` | قيد التنفيذ | اعتمدت المؤسسة البدء |
-| `handover_review` | (يظهر ضمن «قيد التنفيذ» بشارة «مراجعة الاستلام») | قدّم المزوّد طلب التسليم |
+| `pending` | بانتظار التأكيد | بانتظار طلب بدء التنفيذ من المزوّد أو اعتماده من المؤسسة |
+| `executing` | قيد التنفيذ | اعتمدت المؤسسة البدء |
+| `delivery` | (يظهر ضمن «قيد التنفيذ» بشارة «مراجعة الاستلام») | قدّم المزوّد طلب التسليم |
 | `completed` | مكتمل | اعتمدت المؤسسة الاستلام النهائي — والمناقصة ← `completed` |
 
-> **للفرونت:** البيانات التجريبية تستخدم `pending` / `executing` / `completed` و `phase: "delivery"`. المقابل هنا:
-> `pending` = `awaiting_start` · `executing` = `in_progress` · `phase: "delivery"` = `handover_review` · `completed` = `completed`.
+> **للفرونت:** أسماء الحالات هي نفسها المستخدمة في البيانات التجريبية (`pending`, `executing`, `completed`). التغيير الوحيد: مرحلة التسليم
+> `status: "delivery"` **بدل** `phase: "delivery"`. باقي الأسماء مطابقة لما بناه الفرونت.
 
 ### S3-09 — المشاريع الجارية: القائمة (20.png)
 
@@ -313,7 +321,7 @@
 
 | الإجراء | Endpoint | القواعد |
 |---|---|---|
-| اعتماد بدء التنفيذ (23.png) | `POST /projects/{project}/start-request/approve` | `{ note?, confirm: accepted }`. يُرفض بـ 422 إذا قائمة التحقق (S3-10) غير مكتملة. النتيجة: الطلب ← `approved` · المشروع ← `in_progress` · `started_at = now()` · `expected_end_date` تُحسب من المدة · إشعار للمزوّد |
+| اعتماد بدء التنفيذ (23.png) | `POST /projects/{project}/start-request/approve` | `{ note?, confirm: accepted }`. يُرفض بـ 422 إذا قائمة التحقق (S3-10) غير مكتملة. النتيجة: الطلب ← `approved` · المشروع ← `executing` · `started_at = now()` · `expected_end_date` تُحسب من المدة · إشعار للمزوّد |
 | طلب استكمال المتطلبات (24.png) | `POST /projects/{project}/start-request/request-changes` | `{ missing_items[], notes, response_within_hours }`. `missing_items` من قائمة ثابتة (6 بنود في `config/projects.php`)، عنصر واحد على الأقل · `notes` إلزامي max 1000 · `response_within_hours` من `24`, `48`, `72`. الطلب ← `changes_requested` + إشعار للمزوّد. المزوّد يعيد التقديم (سبرنت الحرفي) |
 
 ### S3-12 — متابعة التنفيذ (25.png ، 26.png ، 28.png)
@@ -347,7 +355,7 @@
 | `response_within_hours` | `24`, `48`, `72` |
 | `priority` | `normal` أو `urgent` |
 
-مسموح في `in_progress` فقط. يُرسل إشعاراً للمزوّد.
+مسموح في `executing` فقط. يُرسل إشعاراً للمزوّد.
 
 **تبويب «المستندات» (26.png):** `GET /api/institution/projects/{project}/documents` — كل مرفقات المشروع
 (طلب البدء، التحديثات، التسليم) مع الاسم والحجم والتاريخ ومصدرها.
@@ -368,7 +376,7 @@
 
 `GET /api/institution/projects/{project}/handover`
 
-يُقدّمه المزوّد (seeder الآن) فيصبح المشروع `handover_review`. يحتوي:
+يُقدّمه المزوّد (seeder الآن) فيصبح المشروع `delivery`. يحتوي:
 
 - **مستندات التسليم الخمسة** (ثابتة): محضر الاستلام الميداني · مخططات ما بعد التنفيذ · شهادات الضمان ·
   كتيبات التشغيل والصيانة · المخالصة النهائية. لكل مستند حالة: `received` أو `requested` أو `missing`.
@@ -383,7 +391,7 @@
 | الإجراء | Endpoint | القواعد |
 |---|---|---|
 | طلب ملف ناقص | `POST /projects/{project}/handover/documents/{type}/request` | المستند ← `requested` + إشعار للمزوّد |
-| طلب استكمال من المزوّد | `POST /projects/{project}/handover/request-changes` | `{ notes }` إلزامي. التسليم ← `changes_requested` · المشروع يرجع `in_progress` |
+| طلب استكمال من المزوّد | `POST /projects/{project}/handover/request-changes` | `{ notes }` إلزامي. التسليم ← `changes_requested` · المشروع يرجع `executing` |
 | اعتماد الاستلام النهائي | `POST /projects/{project}/handover/approve` | يُرفض 422 إلا إذا: كل المستندات الخمسة `received` **و** قائمة تحقق التسليم مكتملة. النتيجة: التسليم ← `approved` · المشروع ← `completed` (`completed_at`) · المناقصة ← `completed` · إشعار للمزوّد |
 
 **تقييم المزوّد بعد الاكتمال** («مشروع مكتمل بدون تقييم» في 1.png):
@@ -406,7 +414,9 @@
     "new_offers": 3,
     "projects_awaiting_review": 4
   },
-  "kyc": { "status": "pending", "rejection_reason": null, "can_publish": false },
+  "kyc": { "status": "pending", "rejection_reason": null },
+  "subscription": { "status": "trial", "trial_ends_at": "…", "ends_at": null, "days_left": 7 },
+  "can_publish": false,
   "active_tenders": [ /* آخر 3 مناقصات open: العنوان، المنطقة، عدد العروض، offers_deadline، published_at، الحالة */ ],
   "action_items": {
     "unanswered_correspondence": 3,
@@ -419,6 +429,7 @@
 - `new_offers` = عروض بحالة `new` (لم تُفتح بعد).
 - **شريط التقدّم الزمني** في بطاقة المناقصة: الفرونت يحسبه من `published_at` و `offers_deadline`.
 - تنبيه KYC يظهر إذا `kyc.status != approved`. إذا `rejected` يعرض `rejection_reason`.
+- `can_publish` = موثّقة **و** اشتراك/شهر مجاني فعّال — نفس منطق الـ middleware بالضبط (من كلاس واحد مشترك).
 
 **البحث في الرأس:** `GET /api/institution/search?q=` (min 2 حروف) — يُرجع حتى 5 نتائج من كل نوع:
 مناقصات · مشاريع · مراسلات، كل نتيجة بـ `type`, `id`, `title`, `reference_number`.
@@ -498,6 +509,54 @@
 
 ---
 
+### S3-22 — الاشتراك: الشهر المجاني والتفعيل اليدوي (صفحة «اشتراكي» في الفرونت)
+
+> لا توجد صورة لها في التصاميم الـ 39 — المرجع صفحة `subscription` في الفرونت.
+
+**القواعد:**
+
+- `institutions.trial_ends_at` = تاريخ إنشاء حساب المؤسسة + `config('subscriptions.trial_days')` (= 30).
+  يُعبّأ عند التسجيل. المؤسسات الموجودة حالياً تُعبّأ بـ migration من `users.created_at`.
+- `institutions.subscription_ends_at` — `null` حتى يفعّل الأدمن اشتراكاً.
+- **الحالة** تُحسب ولا تُخزَّن:
+
+| `status` | الشرط |
+|---|---|
+| `active` | `subscription_ends_at > now()` |
+| `trial` | ليست `active` و `trial_ends_at > now()` |
+| `expired` | غير ذلك |
+
+- النشر مسموح في `trial` و `active` فقط. **كل شيء آخر** (المسودات، العروض، الترسية، المشاريع، التمديد) مسموح دائماً.
+- المنطق في كلاس واحد (مثلاً `SubscriptionStatus`) يستخدمه الـ middleware والـ Resources والرئيسية — لا يُكرَّر.
+
+**للمؤسسة:** `GET /api/institution/subscription`
+
+```json
+{
+  "status": "trial",
+  "trial_ends_at": "2026-12-14T00:00:00Z",
+  "trial_days_total": 30,
+  "subscription_ends_at": null,
+  "days_left": 14,
+  "can_publish": true,
+  "published_this_month": 1,
+  "history": [ { "starts_at": "…", "ends_at": "…", "months": 1 } ]
+}
+```
+
+**للأدمن (API فقط، بدون واجهة — مثل مراجعة الحسابات في سبرنت 1):**
+`POST /api/admin/institutions/{institution}/subscription { months, note? }`
+
+- `months` عدد صحيح 1–12 · `note` max 500 (مثلاً «تحويل بنكي — إيصال رقم …»).
+- يمدّد من **الأبعد** بين `now()` و `subscription_ends_at` الحالي — تفعيل قبل الانتهاء لا يضيّع أياماً.
+- يكتب سطراً في `subscription_activations` (السجل الذي ستُبنى عليه الفواتير لاحقاً) + إشعار للمؤسسة «تم تفعيل اشتراكك حتى …».
+- محمي بـ `role:admin` مثل باقي مسارات `/api/admin`.
+
+> **للفرونت:** صفحة «اشتراكي» تقرأ من `GET /api/institution/subscription` بدل `subscriptionData.js`،
+> وشرط النشر عندها يُبنى على `can_publish` القادم من السيرفر — **لا يُحسب في المتصفح**.
+
+---
+
 ## المرحلة د — الشاشات المشتركة مع الحرفي (مستوى عالٍ)
 
 > تُفصَّل في مواصفة داشبورد الحرفي. ما هنا هو ما تحتاجه المؤسسة فقط، لضمان أن التصميم يخدم الطرفين.
@@ -569,6 +628,7 @@
 | الاسم | الوظيفة |
 |---|---|
 | `approved.account` | يرفض بـ 403 و `code: "account_not_approved"` إذا جدول دور المستخدم ليس `approved`. **يُستخدم على `publish` فقط** في هذا السبرنت |
+| `active.subscription` | يرفض بـ 403 و `code: "subscription_required"` إذا حالة اشتراك المؤسسة `expired` (S3-22). **على `publish` فقط** |
 
 ### 5.5 انتقالات الحالة
 
@@ -698,7 +758,7 @@ projects
   title                  -- منسوخ من المناقصة لحظة الترسية
   contract_value         decimal(12,2)                -- منسوخ من العرض
   duration_days          unsigned int
-  status                 enum: awaiting_start, in_progress, handover_review, completed   default awaiting_start
+  status                 enum: pending, executing, delivery, completed   default pending
   started_at, expected_end_date, completed_at   nullable
   timestamps
 
@@ -814,12 +874,22 @@ activity_logs
 notifications       -- القياسي: php artisan make:notifications-table
 ```
 
+### الاشتراك
+
+```
+subscription_activations
+  id, institution_id → institutions, admin_id → users
+  months, starts_at, ends_at
+  note           string(500), nullable
+  created_at
+```
+
 ### تعديلات على جداول موجودة
 
 | الجدول | التعديل |
 |---|---|
 | `attachments` | إضافة `original_name`, `size_bytes`, `uploaded_by` → users nullable |
-| `institutions` | إضافة `logo_path` nullable · `show_contact_info` default true · `is_searchable` default true |
+| `institutions` | إضافة `logo_path` nullable · `show_contact_info` default true · `is_searchable` default true · `trial_ends_at` (يُعبّأ للموجودين من `users.created_at` + 30 يوماً) · `subscription_ends_at` nullable |
 | `users` | إضافة `notification_settings` json nullable |
 | `craftsmen` | **إعادة** `years_experience` unsigned tinyint nullable — حُذف في commit `8b6de26` وأُعيد بقرار الفريق لأنه موجود في داشبورد الحرفي. الحرفي يعبّئه من داشبورده لاحقاً، والـ seeder يعبّئه الآن |
 | `contractors` | إضافة `years_experience` unsigned tinyint nullable — العروض تُعرض بسنوات الخبرة للمقاول والحرفي معاً |
@@ -829,13 +899,14 @@ notifications       -- القياسي: php artisan make:notifications-table
 ### Seeders و Factories (قرار الفريق #2)
 
 - **`InstitutionDashboardSeeder`** — اختياري (opt-in) بنفس أسلوب seeder الحرفيين التجريبي، **لا يُشغَّل على الإنتاج**:
-  - مؤسستان تجريبيتان: واحدة `approved` وواحدة `pending` (لاختبار تنبيه KYC ومنع النشر).
+  - مؤسسات تجريبية تغطي شروط النشر: `approved` ضمن الشهر المجاني · `approved` انتهى شهرها المجاني بدون اشتراك ·
+    `approved` باشتراك فعّال · `pending` (لاختبار تنبيه KYC).
   - 3 مقاولين و 3 حرفيين `approved` كمزوّدين.
   - مناقصات **بكل حالة**: `draft` (مكتملة جزئياً) · `open` (قبل الموعد وبعده) · `paused` · `awarded` · `completed` · `cancelled`.
   - عروض **بكل حالة** مع بنود فنية ومالية متطابقة الإجمالي ومرفقات.
   - لكل مشروع مهام بحالات مختلطة (منها متأخرة) وصور تنفيذ بالمراحل الثلاث، معتمدة وغير معتمدة.
-  - مشاريع **بكل حالة**: `awaiting_start` (بدون طلب بدء · طلب `pending` · طلب `changes_requested`) · `in_progress`
-    (مع تحديثات `pending_review` و `reviewed` وطلب تحديث مفتوح) · `handover_review` (مستندات ناقصة ومكتملة) · `completed`
+  - مشاريع **بكل حالة**: `pending` (بدون طلب بدء · طلب `pending` · طلب `changes_requested`) · `executing`
+    (مع تحديثات `pending_review` و `reviewed` وطلب تحديث مفتوح) · `delivery` (مستندات ناقصة ومكتملة) · `completed`
     (مع وبدون تقييم).
   - مراسلات واردة بالأنواع الثلاثة وبالحالات الأربع، وردود صادرة، ومؤرشفة.
   - إشعارات بالفئات الثلاث، مقروءة وغير مقروءة.
@@ -859,7 +930,7 @@ notifications       -- القياسي: php artisan make:notifications-table
 | GET | `/tenders/{tender}` |
 | PATCH | `/tenders/{tender}` |
 | DELETE | `/tenders/{tender}` — مسودة فقط |
-| POST | `/tenders/{tender}/publish` — **+ `approved.account`** |
+| POST | `/tenders/{tender}/publish` — **+ `approved.account` + `active.subscription`** |
 | POST | `/tenders/{tender}/extend-deadline` |
 | POST | `/tenders/{tender}/pause` |
 | POST | `/tenders/{tender}/resume` |
@@ -915,6 +986,7 @@ notifications       -- القياسي: php artisan make:notifications-table
 |---|---|
 | GET | `/dashboard` |
 | GET | `/search` |
+| GET | `/subscription` |
 | GET | `/correspondence` |
 | GET | `/correspondence/{correspondence}` |
 | POST | `/correspondence/{correspondence}/reply` |
@@ -934,6 +1006,12 @@ notifications       -- القياسي: php artisan make:notifications-table
 | DELETE | `/api/profile` — body: `{ password }` — بعد قرار #9 |
 | GET / PUT | `/api/profile` — موجود، يُوسَّع (S3-17) |
 
+**مسار الأدمن** (تحت `role:admin`):
+
+| Method | Endpoint |
+|---|---|
+| POST | `/api/admin/institutions/{institution}/subscription` |
+
 ### المرحلة د
 
 تُحدَّد في مواصفة داشبورد الحرفي.
@@ -948,7 +1026,8 @@ notifications       -- القياسي: php artisan make:notifications-table
 
 1. Migrations: `tender_categories`, `tenders`, `tender_clarifications`, `tender_broadcasts`, `offers` وبنودها، `activity_logs`، تعديل `attachments`، إعادة `years_experience` للحرفي وإضافته للمقاول.
 2. Models + Factories بـ states + Policies.
-3. middleware `approved.account`.
+3. middleware `approved.account` و `active.subscription` + أعمدة الاشتراك على `institutions` + `subscription_activations`
+   + كلاس `SubscriptionStatus` + `GET /subscription` ومسار الأدمن (S3-22) — **قبل النشر لأنه يعتمد عليها**.
 4. CRUD المسودة + النشر (S3-01).
 5. القائمة والتفاصيل وسجل النشاط (S3-02، S3-03).
 6. التعديل والتمديد والإيقاف والإلغاء (S3-04).
