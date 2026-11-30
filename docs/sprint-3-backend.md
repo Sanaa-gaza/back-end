@@ -13,6 +13,12 @@
    > ⚠️ هذا **يلغي** قاعدة «`pending` لا يمنع أي شيء» في `senaa-business-rules` — **لنشر المناقصات فقط**.
    > باقي الداشبورد يبقى متاحاً للمؤسسة غير الموثّقة. يجب تحديث الـ skill ليعكس هذا.
 4. **العملة الوحيدة هي الشيكل (₪ / «ش»).** أي «ر.س» في التصاميم خطأ — راجع §4.
+5. **الفرونت جاهز ومبني على بيانات تجريبية (mock)** — لا يستدعي أي endpoint لسبرنت 3 بعد. **هذه الوثيقة هي العقد**،
+   والفرونت يستبدل البيانات التجريبية بطلبات حسبها. اعتُمدت من اختيارات الفرونت:
+   التصنيفات · «الخدمات المطلوبة» (اختيارية) · روابط تغيير كلمة المرور وحذف الحساب · نسبة الإنجاز من المهام ·
+   تبويبات العروض حسب مرحلة المناقصة · مراحل المشروع الخمس · صور التنفيذ (قراءة فقط) · محادثة المشروع.
+6. **الاشتراكات مؤجّلة بالكامل** (الشهر المجاني، الباقة، التحويل البنكي، جوال باي، الفواتير) رغم أن الفرونت بنى صفحاتها.
+   النشر مشروط **بالتوثيق فقط** في هذا السبرنت.
 
 ---
 
@@ -34,7 +40,7 @@
 
 | البند | السبب |
 |---|---|
-| «التقارير المالية» و«الاشتراكات» (القائمة الجانبية) | لا يوجد تصميم |
+| «الاشتراكات» (الشهر المجاني · باقة المؤسسة · التحويل البنكي وتأكيد الأدمن · جوال باي · الفواتير) | **مؤجّلة بقرار الفريق.** الفرونت بنى صفحاتها (`subscription` و `subscription/bank`) — يجب أن **يعطّل شرط الاشتراك على النشر** حتى تُبنى، لأن الباك اند لن يطلبه |
 | endpoints جهة المزوّد | قرار الفريق — سبرنت داشبورد الحرفي |
 | «الاستفسارات» على المناقصة | يقدّمها المزوّد — سبرنت داشبورد الحرفي. العدّاد يُرجع `0` حالياً |
 | «تنزيل الملخص» (PDF للمناقصة) | يمكن للفرونت طباعة الصفحة؛ توليد PDF من السيرفر لاحقاً |
@@ -74,6 +80,7 @@
 |---|---|---|
 | 1 — المعلومات الأساسية | `title` | إلزامي، max 100 |
 | | `category_id` | إلزامي، من `tender_categories` |
+| | `service_ids[]` | **اختياري** (حتى عند النشر)، كل عنصر من `GET /api/services` — «الخدمات المطلوبة» |
 | | `governorate_id` + `area_id` | إلزامي، والمنطقة تابعة للمحافظة |
 | | `description` | اختياري، max 500 |
 | | `latitude` + `longitude` | إلزامي (الخريطة عليها `*`) — ضمن حدود قطاع غزة تقريبياً |
@@ -184,7 +191,16 @@
 
 - عروض كل مناقصات المؤسسة. أعمدة: المناقصة · عدد المتقدمين على المناقصة · المزوّد · السعر الإجمالي · المدة · الحالة.
 - `search` على عنوان المناقصة واسم المزوّد.
-- التبويبات حسب **حالة العرض** (راجع §4 — التبويبات في التصميم منسوخة من المشاريع).
+- **التبويبات حسب مرحلة المناقصة** (كما بناها الفرونت)، والشارة في الجدول هي **حالة العرض**:
+
+| `stage` (التبويب) | النص | حالة المناقصة |
+|---|---|---|
+| — | الكل | — |
+| `awaiting` | بانتظار التأكيد | `open`, `paused` |
+| `executing` | قيد التنفيذ | `awarded` |
+| `completed` | مكتمل | `completed` |
+
+  الطلب: `?stage=awaiting|executing|completed` · و `meta.counts = { all, awaiting, executing, completed }`.
 
 **متقدمو مناقصة واحدة (15.png):** `GET /api/institution/tenders/{tender}/offers?status=&sort=`
 
@@ -236,12 +252,17 @@
 
 ### دورة حياة المشروع
 
-يُنشأ المشروع تلقائياً عند قبول عرض (S3-07). مراحل الـ stepper في الشاشات:
+يُنشأ المشروع تلقائياً عند قبول عرض (S3-07).
 
-```
-قبول العروض  →  بدء التنفيذ  →  قيد التنفيذ  →  تسليم المشروع (مراجعة الاستلام)
-   (تلقائي)      awaiting_start      in_progress        handover_review   →  completed
-```
+**الـ stepper — 5 مراحل** (كما بناها الفرونت). الـ Resource يُرجع `stages[]` بـ `{ key, done, date }` و `current_stage`:
+
+| `key` | النص | تُعتبر منجزة عند | تاريخها من |
+|---|---|---|---|
+| `created` | تم إنشاء المشروع | دائماً — **مشتقة من المناقصة** | `tenders.published_at` |
+| `accepted` | قبول العرض | دائماً (المشروع لا يوجد بدونها) | `offers.decided_at` |
+| `started` | بدء التنفيذ | اعتماد طلب البدء | `projects.started_at` |
+| `executing` | قيد التنفيذ | قدّم المزوّد طلب التسليم | `project_handovers.submitted_at` |
+| `delivered` | تسليم المشروع | اعتماد الاستلام النهائي | `projects.completed_at` |
 
 | `projects.status` | التبويب في 20.png | المعنى |
 |---|---|---|
@@ -250,13 +271,17 @@
 | `handover_review` | (يظهر ضمن «قيد التنفيذ» بشارة «مراجعة الاستلام») | قدّم المزوّد طلب التسليم |
 | `completed` | مكتمل | اعتمدت المؤسسة الاستلام النهائي — والمناقصة ← `completed` |
 
+> **للفرونت:** البيانات التجريبية تستخدم `pending` / `executing` / `completed` و `phase: "delivery"`. المقابل هنا:
+> `pending` = `awaiting_start` · `executing` = `in_progress` · `phase: "delivery"` = `handover_review` · `completed` = `completed`.
+
 ### S3-09 — المشاريع الجارية: القائمة (20.png)
 
 `GET /api/institution/projects?status=&search=&page=`
 
 - تبويبات مع عدّادات: الكل · قيد التنفيذ · بانتظار التأكيد · مكتمل.
 - بطاقة: العنوان · المزوّد · قيمة العقد (`contract_value`) · شريط التقدّم · الوقت المتبقي · الحالة · زر «فتح» أو «مراجعة».
-- **شريط التقدّم** = آخر `progress_percent` من تحديثات التنفيذ المعتمدة (0 قبل البدء، 100 عند الاكتمال).
+- **نسبة الإنجاز تُحسب من المهام** (كما بناها الفرونت): `progress_percent = round(done / total × 100)`،
+  و `0` إذا لا توجد مهام. **لا تُخزَّن** — تُحسب بـ `withCount`. الـ Resource يُرجع أيضاً `tasks: { done, total }`.
 
 ### S3-10 — صفحة المشروع وقائمة التحقق قبل البدء (21.png)
 
@@ -293,16 +318,25 @@
 
 ### S3-12 — متابعة التنفيذ (25.png ، 26.png ، 28.png)
 
-**تبويب «نظرة عامة» (25.png):**
-- **المهام القادمة** = مراحل خطة التنفيذ بحالاتها (`pending`, `in_progress`, `done`).
-- **آخر التحديثات** = تحديثات التنفيذ التي رفعها المزوّد.
+**التبويبات (25.png):** نظرة عامة · المهام (مع عدّاد) · التحديثات · المستندات.
+
+**تبويب «نظرة عامة»:**
+- **المهام الحالية** («المهام التي يعمل عليها الفريق هذا الأسبوع») — أول 3 مهام غير منجزة + رابط «عرض كل المهام».
+- **آخر التحديثات** («نشاط المشروع خلال الأيام الماضية») — آخر 3 أحداث من سجل نشاط المشروع
+  (رفع تقرير أسبوعي، إنجاز مرحلة، تحديث الجدول الزمني).
+
+**تبويب «المهام»:** `GET /api/institution/projects/{project}/tasks`
+- المهمة: العنوان · الجهة/الفريق المسؤول · تاريخ الاستحقاق · الحالة (`pending`, `in_progress`, `done`).
+- شارة «متأخرة» يحسبها الـ Resource: `due_date < today && status != done`.
+- **المزوّد هو من ينشئ المهام ويحدّثها** (سبرنت الحرفي — seeder الآن). المؤسسة **تقرأ فقط**؛ مربعات الاختيار
+  في التصميم للعرض وليست إجراءً.
 
 **تحديثات التنفيذ:** `GET /api/institution/projects/{project}/updates`
 
 - كل تحديث: نسبة الإنجاز · الأعمال المنجزة · الأعمال المتبقية · العوائق · صور الموقع · الحالة (`pending_review`, `reviewed`).
 - شريط «التقرير الأسبوعي بانتظار المراجعة» يظهر إذا يوجد تحديث `pending_review`.
 - «مراجعة التقرير»: `POST /projects/{project}/updates/{update}/review { note? }` ← `reviewed`.
-  **عند المراجعة فقط** تصبح نسبته هي نسبة تقدّم المشروع.
+  (`progress_percent` في التحديث هو تقدير المزوّد للعرض فقط — نسبة المشروع الرسمية من المهام.)
 
 **طلب تحديث التنفيذ (28.png):** `POST /api/institution/projects/{project}/update-requests`
 
@@ -318,7 +352,17 @@
 **تبويب «المستندات» (26.png):** `GET /api/institution/projects/{project}/documents` — كل مرفقات المشروع
 (طلب البدء، التحديثات، التسليم) مع الاسم والحجم والتاريخ ومصدرها.
 
-**البطاقة الجانبية:** بيانات المزوّد · «ملخص الميزانية»: قيمة العقد فقط في هذا السبرنت — راجع قرار #3 في §10.
+**توثيق التنفيذ والصور الميدانية** (في الفرونت): `GET /api/institution/projects/{project}/photos?phase=`
+
+- كل صورة: الرابط · الوصف · المرحلة (`before`, `during`, `after`) · من رفعها (`craftsman` أو `contractor` — من دور
+  الرافع) · التاريخ · `approved` (معتمد / بانتظار الاعتماد).
+- **قراءة فقط في هذا السبرنت.** المزوّد يرفعها في سبرنت الحرفي، والـ seeder يملؤها الآن. لا يوجد endpoint اعتماد
+  للمؤسسة بعد — `approved` تأتي من الـ seeder.
+
+**البطاقات الجانبية (25.png):**
+- **«المقاول المنفّذ»:** اسم المزوّد · التقييم · المسؤول عن المشروع · الهاتف · البريد · «عرض الملف» · زر «مراسلة المقاول».
+- **«ملخص الميزانية»:** قيمة المشروع · المدفوع · المتبقي · شريط «تم دفع 74% من القيمة».
+  المدفوع والمتبقي يحتاجان تسجيل الدفعات — **يتوقّف على قرار #3 في §10**. بدونه تُعرض قيمة المشروع فقط.
 
 ### S3-13 — مراجعة التسليم النهائي (27.png)
 
@@ -443,13 +487,14 @@
 - **الخصوصية:** «إظهار بيانات التواصل» و«الظهور في نتائج البحث» — أعمدة على `institutions`
   (`show_contact_info`, `is_searchable`). أثرها الفعلي يظهر في سبرنت الحرفي (عندما يتصفّح المزوّد المؤسسات).
 
-**تغيير كلمة المرور:** `PUT /api/profile/password { current_password, password, password_confirmation }`
+**تغيير كلمة المرور:** `POST /api/auth/change-password { current_password, password, password_confirmation }`
+(الرابط الذي اقترحه الفرونت في `src/api/endpoints.js` — معتمد)
 
 - `current_password` خاطئة → 422.
 - `password` تتبع `PasswordRule` من سبرنت 1 ولا تساوي الحالية.
 - **يُلغي كل التوكنات الأخرى** ويُبقي التوكن الحالي.
 
-**حذف حساب المؤسسة:** `DELETE /api/profile { password, confirm }` — راجع قرار #9 قبل التنفيذ.
+**حذف حساب المؤسسة:** `DELETE /api/profile { password }` (رابط الفرونت — معتمد) — راجع قرار #9 قبل التنفيذ.
 
 ---
 
@@ -474,8 +519,11 @@
 ### S3-21 — المحادثات (36.png)
 
 - جداول `conversations` (طرفان) و `messages`.
+- **محادثة المشروع** (`ProjectChat` في الفرونت) **ليست جدولاً جديداً**: نفس `conversations` مع عمود
+  `project_id` nullable. محادثة لها `project_id` = محادثة ذلك المشروع، وبدونه = محادثة عامة (36.png).
 - **البداية بـ polling** (`GET /api/conversations/{id}/messages?after_id=`) — بدون WebSockets في هذه المرحلة.
 - مختلفة عن المراسلات الرسمية: غير رسمية، بدون موضوع ولا حالة.
+- الرسائل الصوتية والفيديو في واجهة محادثة المشروع **مؤجّلة** — نص ومرفقات فقط.
 
 ---
 
@@ -483,15 +531,15 @@
 
 | الشاشة | التصحيح |
 |---|---|
+| القائمة الجانبية (معظم الشاشات) | البند الصحيح هو **«الاشتراكات»** — بعض الشاشات تعرض «التقارير المالية» بدلاً منه، وهذا خطأ |
 | 8 – 13 ، 15 ، 17 | العملة «ر.س» (ريال سعودي) خطأ ← «ش» (شيكل) في كل المنصة |
 | 1.png | بطاقة «المشاريع المكتملة» تعرض `4.5` مع نص «مشاريع بانتظار تقييمك» — يجب أن تكون **عدداً** وليس متوسط تقييم |
-| 14.png | تبويبات العروض (قيد التنفيذ · بانتظار التأكيد · مكتمل) منسوخة من المشاريع ← يجب أن تكون: الكل · جديد · تمت المراجعة · قائمة مختصرة · مقبول · مستبعد |
 | 17.png | «التقييم الفني 86%» — لا توجد أي شاشة تُدخل فيها المؤسسة هذا التقييم. يُحذف أو تُضاف واجهة تقييم (قرار #5) |
 | 8.png | «المبلغ الابتدائي: 5% من قيمة العرض» يظهر في التفاصيل لكنه **غير موجود في معالج الإنشاء** (قرار #4) |
 | 38.png | تفضيلات الإشعارات والخصوصية منسوخة من المقاول («ردود على عروضي»، «مناقصات تناسب تخصص مؤسستي») ← استبدالها بقائمة المؤسسة في S3-18 |
 | 3.png | الخريطة إلزامية (`*`) — يجب أن تحتوي زر «تحديد موقعي» أو بحث، والإحداثيات تُرسل `latitude`/`longitude` |
 | 4.png | أنواع ملفات الكراسة تشمل DWG — راجع قرار #2 |
-| 25.png ، 26.png ، 27.png | صور صغيرة جداً — نصوص التبويبات وبعض البنود غير مقروءة. **مطلوب تصدير بدقة أعلى من المصمّم** للتأكد من المتطلبات |
+| 26.png ، 27.png | صور صغيرة جداً — نصوص التبويبات وبعض البنود غير مقروءة. **مطلوب تصدير بدقة أعلى من المصمّم** للتأكد من المتطلبات |
 
 ---
 
@@ -552,7 +600,15 @@
 ### جداول مرجعية
 
 ```
-tender_categories   id, name, is_active, timestamps      -- بناء، ترميم، كهروميكانيك، صيانة عامة… (قرار #1)
+tender_categories   id, slug unique, name, is_active, timestamps
+tender_services     tender_id → tenders, service_id → services     -- «الخدمات المطلوبة»، اختيارية
+```
+
+**Seeder `tender_categories`** — مطابق لقائمة الفرونت (`slug` = مفتاح الترجمة عنده):
+`construction` مقاولات وبناء · `maintenance` صيانة · `electrical` أعمال كهربائية · `plumbing` أعمال سباكة ·
+`supply` توريد مواد · `furnishing` تأثيث · `other` أخرى.
+
+```
 ```
 
 ### المناقصات
@@ -642,7 +698,6 @@ projects
   title                  -- منسوخ من المناقصة لحظة الترسية
   contract_value         decimal(12,2)                -- منسوخ من العرض
   duration_days          unsigned int
-  progress_percent       unsigned tinyint default 0
   status                 enum: awaiting_start, in_progress, handover_review, completed   default awaiting_start
   started_at, expected_end_date, completed_at   nullable
   timestamps
@@ -671,6 +726,22 @@ project_plan_phases
   id, project_id → projects, title, starts_on, ends_on
   status         enum: pending, in_progress, done   default pending
   sort_order
+
+project_tasks
+  id, project_id → projects
+  title, assignee_label nullable                       -- «مسؤول: فريق العزل»
+  due_date       date, nullable
+  status         enum: pending, in_progress, done   default pending
+  completed_at   nullable
+  timestamps
+
+project_photos
+  id, project_id → projects, uploaded_by → users
+  file_path, caption nullable
+  phase          enum: before, during, after
+  taken_on       date, nullable
+  approved_at    nullable                              -- من الـ seeder الآن؛ الاعتماد لاحقاً
+  timestamps
 
 project_updates
   id, project_id → projects, submitted_by → users
@@ -752,6 +823,7 @@ notifications       -- القياسي: php artisan make:notifications-table
 | `users` | إضافة `notification_settings` json nullable |
 | `craftsmen` | **إعادة** `years_experience` unsigned tinyint nullable — حُذف في commit `8b6de26` وأُعيد بقرار الفريق لأنه موجود في داشبورد الحرفي. الحرفي يعبّئه من داشبورده لاحقاً، والـ seeder يعبّئه الآن |
 | `contractors` | إضافة `years_experience` unsigned tinyint nullable — العروض تُعرض بسنوات الخبرة للمقاول والحرفي معاً |
+| `conversations` | المرحلة د: `project_id` → projects nullable (محادثة المشروع) |
 | `service_requests` | المرحلة د: `title`, `preferred_time`, `estimated_price` — تُحسم في مواصفة الحرفي |
 
 ### Seeders و Factories (قرار الفريق #2)
@@ -761,6 +833,7 @@ notifications       -- القياسي: php artisan make:notifications-table
   - 3 مقاولين و 3 حرفيين `approved` كمزوّدين.
   - مناقصات **بكل حالة**: `draft` (مكتملة جزئياً) · `open` (قبل الموعد وبعده) · `paused` · `awarded` · `completed` · `cancelled`.
   - عروض **بكل حالة** مع بنود فنية ومالية متطابقة الإجمالي ومرفقات.
+  - لكل مشروع مهام بحالات مختلطة (منها متأخرة) وصور تنفيذ بالمراحل الثلاث، معتمدة وغير معتمدة.
   - مشاريع **بكل حالة**: `awaiting_start` (بدون طلب بدء · طلب `pending` · طلب `changes_requested`) · `in_progress`
     (مع تحديثات `pending_review` و `reviewed` وطلب تحديث مفتوح) · `handover_review` (مستندات ناقصة ومكتملة) · `completed`
     (مع وبدون تقييم).
@@ -823,10 +896,12 @@ notifications       -- القياسي: php artisan make:notifications-table
 | GET | `/projects/{project}/start-request` |
 | POST | `/projects/{project}/start-request/approve` |
 | POST | `/projects/{project}/start-request/request-changes` |
+| GET | `/projects/{project}/tasks` |
 | GET | `/projects/{project}/updates` |
 | POST | `/projects/{project}/updates/{update}/review` |
 | POST | `/projects/{project}/update-requests` |
 | GET | `/projects/{project}/documents` |
+| GET | `/projects/{project}/photos` |
 | GET | `/projects/{project}/handover` |
 | POST | `/projects/{project}/handover/inspection` |
 | POST | `/projects/{project}/handover/documents/{type}/request` |
@@ -855,8 +930,8 @@ notifications       -- القياسي: php artisan make:notifications-table
 | POST | `/api/notifications/{id}/read` |
 | POST | `/api/notifications/read-all` |
 | GET / PUT | `/api/settings/notifications` |
-| PUT | `/api/profile/password` |
-| DELETE | `/api/profile` — بعد قرار #9 |
+| POST | `/api/auth/change-password` |
+| DELETE | `/api/profile` — body: `{ password }` — بعد قرار #9 |
 | GET / PUT | `/api/profile` — موجود، يُوسَّع (S3-17) |
 
 ### المرحلة د
@@ -925,9 +1000,9 @@ notifications       -- القياسي: php artisan make:notifications-table
 
 | # | القرار | يؤثر على | الافتراض إن لم يُحسم |
 |---|---|---|---|
-| 1 | قائمة «تصنيف المناقصة» — ما القيم؟ | seeder `tender_categories` | بناء · ترميم · كهروميكانيك · صيانة عامة · بنية تحتية |
+| 1 | ~~قائمة «تصنيف المناقصة»~~ | — | ✅ **محسوم:** قائمة الفرونت (§6) |
 | 2 | ملفات الكراسة: التصميم يطلب DOCX و XLSX و DWG، والرفع الحالي JPG/PNG/PDF فقط. نوسّع؟ (DWG صعب التحقق من نوعه الفعلي) | `config/upload.php` + `UploadFileRequest` | إضافة DOCX و XLSX، وتأجيل DWG |
-| 3 | الدفعات: «ملخص الميزانية» و«الدفعة الختامية» و«طلب صرف دفعة» — نسجّل الدفعات (تسجيل فقط بدون تحويل أموال) أم نؤجّلها؟ | جدول `project_payments` + 25.png و 27.png | تأجيل — يُعرض `contract_value` و `final_payment_amount` فقط |
+| 3 | الدفعات: 25.png يعرض «المدفوع 92,100 ش · المتبقي 32,400 ش · تم دفع 74%»، و27.png «الدفعة الختامية»، و«طلب صرف دفعة» في المراسلات — نسجّل الدفعات (تسجيل فقط بدون تحويل أموال) أم نؤجّلها؟ | جدول `project_payments` + 25.png و 27.png | تأجيل — يُعرض `contract_value` و `final_payment_amount` فقط |
 | 4 | «المبلغ الابتدائي 5%» (ضمان العطاء) — حقل في المعالج أم يُحذف من التفاصيل؟ | `tenders` + 3–6.png | يُحذف من التصميم |
 | 5 | «التقييم الفني 86%» في المقارنة — من يُدخله؟ | 17.png | يُحذف من التصميم |
 | 6 | اسم الشركة للمقاول: التصاميم تعرض «شركة البنيان للمقاولات» وجدول `contractors` ليس فيه اسم شركة | `contractors` | يُعرض `full_name` |
