@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Institution;
 
 use App\Actions\Tenders\PublishTender;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Institution\ListTendersRequest;
 use App\Http\Requests\Institution\PublishTenderRequest;
 use App\Http\Requests\Institution\StoreTenderRequest;
 use App\Http\Requests\Institution\UpdateTenderRequest;
+use App\Http\Resources\TenderListResource;
 use App\Http\Resources\TenderResource;
 use App\Models\Tender;
 use App\Traits\ApiResponse;
@@ -21,9 +23,70 @@ class TenderController extends Controller
 {
     use ApiResponse;
 
-    private const RELATIONS = ['category', 'governorate', 'area', 'services', 'attachments'];
+    private const RELATIONS = ['category', 'governorate', 'area', 'services', 'attachments', 'project'];
 
     private const DRAFT_ONLY = 'هذا الإجراء متاح للمسودات فقط.';
+
+    private const PER_PAGE = 15;
+
+    /** Every single-tender response goes through here, so the shape never differs. */
+    private function present(Tender $tender): TenderResource
+    {
+        return new TenderResource($tender->load(self::RELATIONS)->loadCount('offers'));
+    }
+
+    /** Tenders list (7.png): tabs with counts, search, newest activity first. */
+    public function index(ListTendersRequest $request): JsonResponse
+    {
+        $institution = $request->user()->institution;
+
+        if (! $institution) {
+            return $this->error('لا يوجد ملف مؤسسة مرتبط بهذا الحساب.', [], 404);
+        }
+
+        $base = $institution->tenders();
+
+        if ($request->filled('search')) {
+            $term = '%'.addcslashes($request->validated('search'), '%_\\').'%';
+            $base->where(fn ($q) => $q->where('title', 'like', $term)->orWhere('reference_number', 'like', $term));
+        }
+
+        // Tab counts follow the search but ignore the selected tab.
+        $byStatus = (clone $base)->toBase()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $counts = [
+            'all' => (int) $byStatus->sum(),
+            'open' => (int) ($byStatus['open'] ?? 0) + (int) ($byStatus['paused'] ?? 0),
+            'awarded' => (int) ($byStatus['awarded'] ?? 0),
+            'completed' => (int) ($byStatus['completed'] ?? 0),
+            'cancelled' => (int) ($byStatus['cancelled'] ?? 0),
+            'draft' => (int) ($byStatus['draft'] ?? 0),
+        ];
+
+        $tab = $request->validated('status');
+        $query = (clone $base)
+            ->when($tab === 'open', fn ($q) => $q->whereIn('status', ['open', 'paused']))
+            ->when($tab && $tab !== 'open', fn ($q) => $q->where('status', $tab))
+            ->with(['category', 'governorate', 'area'])
+            ->withCount('offers')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
+
+        $paginator = $query->paginate(self::PER_PAGE);
+
+        return $this->success([
+            'tenders' => TenderListResource::collection($paginator->items()),
+            'meta' => [
+                'current_page' => $paginator->currentPage(),
+                'last_page' => $paginator->lastPage(),
+                'total' => $paginator->total(),
+                'counts' => $counts,
+            ],
+        ]);
+    }
 
     public function store(StoreTenderRequest $request): JsonResponse
     {
@@ -53,7 +116,7 @@ class TenderController extends Controller
         });
 
         return $this->success(
-            new TenderResource($tender->fresh()->load(self::RELATIONS)),
+            $this->present($tender->fresh()),
             'تم حفظ المسودة.',
             201
         );
@@ -63,7 +126,7 @@ class TenderController extends Controller
     {
         Gate::authorize('view', $tender);
 
-        return $this->success(new TenderResource($tender->load(self::RELATIONS)));
+        return $this->success($this->present($tender));
     }
 
     public function update(UpdateTenderRequest $request, Tender $tender): JsonResponse
@@ -84,7 +147,7 @@ class TenderController extends Controller
             }
         });
 
-        return $this->success(new TenderResource($tender->fresh()->load(self::RELATIONS)), 'تم حفظ المسودة.');
+        return $this->success($this->present($tender->fresh()), 'تم حفظ المسودة.');
     }
 
     public function destroy(Request $request, Tender $tender): JsonResponse
@@ -128,6 +191,6 @@ class TenderController extends Controller
             return $this->error('هذه المناقصة منشورة مسبقاً.', [], 409);
         }
 
-        return $this->success(new TenderResource($published->load(self::RELATIONS)), 'تم نشر المناقصة بنجاح.');
+        return $this->success($this->present($published), 'تم نشر المناقصة بنجاح.');
     }
 }

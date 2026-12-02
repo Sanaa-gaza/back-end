@@ -52,6 +52,14 @@ class TenderResource extends JsonResource
             ],
             'attachments' => AttachmentResource::collection($this->whenLoaded('attachments')),
             'completion_percent' => $this->resource->completionPercent(),
+            'offers_count' => $this->whenCounted('offers', fn ($count) => (int) $count),
+            // "حالة النشر" card (8.png). Inquiries arrive with the provider dashboard.
+            'stats' => [
+                'views_count' => $this->views_count ?? 0,
+                'saves_count' => $this->saves_count ?? 0,
+                'inquiries_count' => 0,
+            ],
+            'project_id' => $this->whenLoaded('project', fn () => $this->project?->id),
             'published_at' => $this->published_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
