@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureAccountIsApproved;
+use App\Http\Middleware\EnsureActiveSubscription;
+use App\Http\Middleware\EnsureEmailIsVerified;
+use App\Http\Middleware\EnsureUserHasRole;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
@@ -23,9 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'verified.email' => \App\Http\Middleware\EnsureEmailIsVerified::class,
-            'active.account' => \App\Http\Middleware\EnsureAccountIsActive::class,
-            'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'verified.email' => EnsureEmailIsVerified::class,
+            'active.account' => EnsureAccountIsActive::class,
+            'role' => EnsureUserHasRole::class,
+            'approved.account' => EnsureAccountIsApproved::class,
+            'active.subscription' => EnsureActiveSubscription::class,
         ]);
 
         // This is an API-only app with no web login route. Laravel's default

@@ -15,12 +15,22 @@ trait ApiResponse
         ], $status);
     }
 
-    protected function error(string $message, array $errors = [], int $status = 422): JsonResponse
+    /**
+     * $code is an optional machine-readable reason (e.g. "subscription_required")
+     * for errors the frontend must tell apart. Omitted from the body when null.
+     */
+    protected function error(string $message, array $errors = [], int $status = 422, ?string $code = null): JsonResponse
     {
-        return response()->json([
+        $body = [
             'success' => false,
             'message' => $message,
             'errors' => $errors,
-        ], $status);
+        ];
+
+        if ($code !== null) {
+            $body['code'] = $code;
+        }
+
+        return response()->json($body, $status);
     }
 }

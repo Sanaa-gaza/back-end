@@ -1,12 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAccountController;
+use App\Http\Controllers\Admin\AdminSubscriptionController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CraftsmanController;
+use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferenceDataController;
 use App\Http\Controllers\ServiceRequestController;
@@ -62,4 +64,13 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:adm
         Route::post('/accounts/{type}/{id}/reject', [AdminAccountController::class, 'reject']);
         Route::post('/accounts/{type}/{id}/suspend', [AdminAccountController::class, 'suspend']);
         Route::post('/accounts/{type}/{id}/activate', [AdminAccountController::class, 'activate']);
+
+        Route::post('/institutions/{institution}/subscription', [AdminSubscriptionController::class, 'store']);
+    });
+
+// Sprint 3 — institution dashboard. Ownership of individual resources is enforced by policies.
+Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:institution'])
+    ->prefix('institution')
+    ->group(function () {
+        Route::get('/subscription', [SubscriptionController::class, 'show']);
     });

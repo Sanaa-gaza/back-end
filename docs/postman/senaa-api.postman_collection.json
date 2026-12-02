@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5f5a1e3a-9c1f-4b7a-9d5a-senaa-api-0001",
     "name": "Senaa API",
-    "description": "Senaa marketplace API — Sprint 1 (authentication and registration) and Sprint 2 (craftsmen listing, service requests, reviews, contact form). See docs/sprint-1-backend.md for the Sprint 1 spec.",
+    "description": "Senaa marketplace API — Sprint 1 (authentication and registration), Sprint 2 (craftsmen listing, service requests, reviews, contact form), and Sprint 3 (institution dashboard — in progress). See docs/sprint-1-backend.md for the Sprint 1 spec.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -2526,6 +2526,203 @@
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"account_type\": \"craftsman\",\n    \"account_id\": 2,\n    \"status\": \"approved\",\n    \"rejection_reason\": null,\n    \"verified_at\": \"2026-09-20T08:36:29.000000Z\",\n    \"verified_by\": 12,\n    \"user\": { \"id\": 13, \"full_name\": \"محمد الحرفي\", \"email\": \"m***@example.com\", \"phone\": \"+970591118800\", \"status\": \"active\", \"governorate_id\": 1, \"area_id\": 1, \"national_id\": null },\n    \"craft_id\": 1,\n    \"bio\": null,\n    \"personal_photo_path\": \"uploads/photo.jpg\",\n    \"id_selfie_path\": \"uploads/selfie.jpg\",\n    \"avg_rating\": \"0.00\"\n  },\n  \"message\": \"تم تفعيل الحساب من جديد.\"\n}"
             }
           ]
+        },
+        {
+          "name": "Activate Institution Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"months\": 3,\n  \"note\": \"تحويل بنكي — بنك فلسطين، إيصال رقم 1042\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/institutions/3/subscription",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "institutions",
+                "3",
+                "subscription"
+              ]
+            },
+            "description": "Admin only. Manual subscription activation while in-platform payment is postponed (S3-22): the institution pays outside the platform and an admin records it.\n\nmonths: 1–12 (required). note: optional, max 500. Extends from the later of now and the current subscription_ends_at, so early renewal never loses days. Every activation is logged in subscription_activations. Returns the same shape as GET /institution/subscription."
+          },
+          "response": [
+            {
+              "name": "200 Activated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"months\": 3,\n  \"note\": \"تحويل بنكي — بنك فلسطين، إيصال رقم 1042\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/institutions/3/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "institutions",
+                    "3",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"active\",\n    \"trial_ends_at\": \"2026-11-02T09:30:00.000000Z\",\n    \"trial_days_total\": 30,\n    \"subscription_ends_at\": \"2027-03-02T10:15:00.000000Z\",\n    \"days_left\": 90,\n    \"can_publish\": true,\n    \"publish_blocked_reason\": null,\n    \"published_this_month\": 0,\n    \"history\": [\n      {\n        \"months\": 3,\n        \"starts_at\": \"2026-12-02T10:15:00.000000Z\",\n        \"ends_at\": \"2027-03-02T10:15:00.000000Z\",\n        \"activated_at\": \"2026-12-02T10:15:00.000000Z\"\n      }\n    ]\n  },\n  \"message\": \"تم تفعيل الاشتراك حتى 2027-03-02.\"\n}"
+            },
+            {
+              "name": "422 Validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"months\": 13\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/institutions/3/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "institutions",
+                    "3",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"أقصى مدة اشتراك 12 شهراً.\",\n  \"errors\": {\n    \"months\": [\n      \"أقصى مدة اشتراك 12 شهراً.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 Unknown institution",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"months\": 3,\n  \"note\": \"تحويل بنكي — بنك فلسطين، إيصال رقم 1042\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/admin/institutions/999/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "admin",
+                    "institutions",
+                    "999",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"العنصر المطلوب غير موجود.\",\n  \"errors\": []\n}"
+            }
+          ]
         }
       ]
     },
@@ -3307,6 +3504,185 @@
                 },
                 "description": "Public. \"email\" is required for a guest only — a logged-in user's email is taken from their account automatically (send the Authorization header and omit email). subject is one of: general, complaint, suggestion, support, partnership. Sends an admin notification email via Brevo on success."
               }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Institution",
+      "description": "Sprint 3 — institution dashboard (docs/sprint-3-backend.md). All routes require an institution token.\n\nPublish-gate errors are 403 with a machine-readable `code`: account_not_approved | subscription_required.",
+      "item": [
+        {
+          "name": "Get Subscription",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/subscription",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "subscription"
+              ]
+            },
+            "description": "Institution only. Free-trial / subscription state and whether the institution may publish a new tender (Sprint 3 spec, S3-22).\n\nstatus: trial | active | expired. publish_blocked_reason: null | account_not_approved | subscription_required — the same codes POST /institution/tenders/{id}/publish returns. Build the publish button on can_publish; never compute it in the browser."
+          },
+          "response": [
+            {
+              "name": "200 In free trial",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"trial\",\n    \"trial_ends_at\": \"2026-12-14T09:30:00.000000Z\",\n    \"trial_days_total\": 30,\n    \"subscription_ends_at\": null,\n    \"days_left\": 12,\n    \"can_publish\": true,\n    \"publish_blocked_reason\": null,\n    \"published_this_month\": 1,\n    \"history\": []\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "200 Trial expired",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"expired\",\n    \"trial_ends_at\": \"2026-11-02T09:30:00.000000Z\",\n    \"trial_days_total\": 30,\n    \"subscription_ends_at\": null,\n    \"days_left\": 0,\n    \"can_publish\": false,\n    \"publish_blocked_reason\": \"subscription_required\",\n    \"published_this_month\": 0,\n    \"history\": []\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"غير مصرح بالوصول. الرجاء تسجيل الدخول.\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "403 Not an institution",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/subscription",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "subscription"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"ليس لديك صلاحية للقيام بهذا الإجراء.\",\n  \"errors\": []\n}"
             }
           ]
         }
