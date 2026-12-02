@@ -1587,6 +1587,61 @@
               "body": "{\n  \"success\": true,\n  \"data\": [],\n  \"message\": \"\"\n}"
             }
           ]
+        },
+        {
+          "name": "List Tender Categories",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/tender-categories",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "tender-categories"
+              ]
+            },
+            "description": "Public. Categories for the tender wizard, in display order. `slug` matches the frontend translation key createTender.categories.<slug>."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/tender-categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "tender-categories"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    {\n      \"id\": 2,\n      \"slug\": \"maintenance\",\n      \"name\": \"صيانة\"\n    },\n    {\n      \"id\": 3,\n      \"slug\": \"electrical\",\n      \"name\": \"أعمال كهربائية\"\n    },\n    {\n      \"id\": 4,\n      \"slug\": \"plumbing\",\n      \"name\": \"أعمال سباكة\"\n    },\n    {\n      \"id\": 5,\n      \"slug\": \"supply\",\n      \"name\": \"توريد مواد\"\n    },\n    {\n      \"id\": 6,\n      \"slug\": \"furnishing\",\n      \"name\": \"تأثيث\"\n    },\n    {\n      \"id\": 7,\n      \"slug\": \"other\",\n      \"name\": \"أخرى\"\n    }\n  ],\n  \"message\": \"\"\n}"
+            }
+          ]
         }
       ]
     },
@@ -3683,6 +3738,1202 @@
                 }
               ],
               "body": "{\n  \"success\": false,\n  \"message\": \"ليس لديك صلاحية للقيام بهذا الإجراء.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Tender Draft",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ترميم مدرسة في خان يونس\",\n  \"category_id\": 1,\n  \"governorate_id\": 4,\n  \"area_id\": 31,\n  \"latitude\": 31.3462,\n  \"longitude\": 34.3061,\n  \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n  \"service_ids\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders"
+              ]
+            },
+            "description": "Institution only. First save of the tender wizard (3.png) — creates a draft. Only `title` is required; any other wizard field may be sent too. \"مسؤول العطاء\" (contact) defaults to the institution name and account email.\n\nAllowed even before the institution is verified or subscribed — only publishing is gated."
+          },
+          "response": [
+            {
+              "name": "201 Draft created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"ترميم مدرسة في خان يونس\",\n  \"category_id\": 1,\n  \"governorate_id\": 4,\n  \"area_id\": 31,\n  \"latitude\": 31.3462,\n  \"longitude\": 34.3061,\n  \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n  \"service_ids\": [\n    2\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": null,\n    \"draft_number\": \"DRF-2026-0052\",\n    \"status\": \"draft\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": null,\n    \"scope_items\": [],\n    \"qualification_requirements\": null,\n    \"requirement_items\": [],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": null,\n    \"execution_duration_days\": null,\n    \"expected_start_date\": null,\n    \"offers_deadline\": null,\n    \"is_accepting_offers\": false,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [],\n    \"completion_percent\": 55,\n    \"published_at\": null,\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم حفظ المسودة.\"\n}"
+            },
+            {
+              "name": "422 Validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"وصف\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"عنوان المناقصة مطلوب.\",\n  \"errors\": {\n    \"title\": [\n      \"عنوان المناقصة مطلوب.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "401 Unauthenticated",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"ترميم مدرسة في خان يونس\",\n  \"category_id\": 1,\n  \"governorate_id\": 4,\n  \"area_id\": 31,\n  \"latitude\": 31.3462,\n  \"longitude\": 34.3061,\n  \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n  \"service_ids\": [\n    2\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"غير مصرح بالوصول. الرجاء تسجيل الدخول.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Tender",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52"
+              ]
+            },
+            "description": "Institution only, own tenders. Full tender — used to resume the wizard on a draft. Another institution's tender → 403."
+          },
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": null,\n    \"draft_number\": \"DRF-2026-0052\",\n    \"status\": \"draft\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": null,\n    \"scope_items\": [],\n    \"qualification_requirements\": null,\n    \"requirement_items\": [],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": null,\n    \"execution_duration_days\": null,\n    \"expected_start_date\": null,\n    \"offers_deadline\": null,\n    \"is_accepting_offers\": false,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [],\n    \"completion_percent\": 55,\n    \"published_at\": null,\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "403 Not your tender",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"ليس لديك صلاحية للقيام بهذا الإجراء.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Tender Draft",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n  \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n  \"estimated_budget\": 150000,\n  \"execution_duration_days\": 102,\n  \"expected_start_date\": \"2026-12-20\",\n  \"offers_deadline\": \"2026-12-12 12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52"
+              ]
+            },
+            "description": "Institution only, own drafts. Later wizard steps (4.png, 5.png). Every field is optional; only sent fields change. `title` cannot be blanked. `service_ids` replaces the list (send [] to clear). Lines in scope_of_work / qualification_requirements become scope_items / requirement_items (leading bullets stripped).\n\nOn a published tender → 409 (editing published tenders is a separate endpoint, S3-04)."
+          },
+          "response": [
+            {
+              "name": "200 Saved",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n  \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n  \"estimated_budget\": 150000,\n  \"execution_duration_days\": 102,\n  \"expected_start_date\": \"2026-12-20\",\n  \"offers_deadline\": \"2026-12-12 12:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": null,\n    \"draft_number\": \"DRF-2026-0052\",\n    \"status\": \"draft\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": false,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [],\n    \"completion_percent\": 100,\n    \"published_at\": null,\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم حفظ المسودة.\"\n}"
+            },
+            {
+              "name": "422 Validation",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"area_id\": 99\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"المنطقة المختارة لا تتبع المحافظة المحددة.\",\n  \"errors\": {\n    \"area_id\": [\n      \"المنطقة المختارة لا تتبع المحافظة المحددة.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Not a draft",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n  \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n  \"estimated_budget\": 150000,\n  \"execution_duration_days\": 102,\n  \"expected_start_date\": \"2026-12-20\",\n  \"offers_deadline\": \"2026-12-12 12:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"هذا الإجراء متاح للمسودات فقط.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Tender Draft",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52"
+              ]
+            },
+            "description": "Institution only, own drafts. Deletes the draft with its attachments and files. Published tenders cannot be deleted (409) — cancel them instead."
+          },
+          "response": [
+            {
+              "name": "200 Deleted",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": null,\n  \"message\": \"تم حذف المسودة.\"\n}"
+            },
+            {
+              "name": "409 Not a draft",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"هذا الإجراء متاح للمسودات فقط.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Publish Tender",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirm\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/publish",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "publish"
+              ]
+            },
+            "description": "Institution only, own drafts. \"نشر العطاء\" (6.png). Checks, in order:\n1. Institution verified → else 403 code=account_not_approved\n2. Free trial or active subscription → else 403 code=subscription_required\n3. confirm accepted\n4. Every mandatory field filled on the stored draft → else 422 listing each missing field\n\nMandatory: title, category_id, governorate_id, area_id, latitude, longitude, scope_of_work, qualification_requirements, estimated_budget, execution_duration_days, offers_deadline (at least 1 hour from now). On success: status=open, reference_number TEN-{year}-{id}, activity log line."
+          },
+          "response": [
+            {
+              "name": "200 Published",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"open\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": true,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم نشر المناقصة بنجاح.\"\n}"
+            },
+            {
+              "name": "422 Missing fields",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"أكمل الحقول المطلوبة قبل نشر المناقصة.\",\n  \"errors\": {\n    \"scope_of_work\": [\n      \"نطاق الأعمال مطلوب.\"\n    ],\n    \"estimated_budget\": [\n      \"الميزانية التقديرية مطلوبة.\"\n    ],\n    \"offers_deadline\": [\n      \"الموعد النهائي لتقديم العروض مطلوب.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Not verified",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"حسابك قيد التوثيق. لا يمكنك تنفيذ هذا الإجراء حتى تعتمد الإدارة حسابك.\",\n  \"errors\": [],\n  \"code\": \"account_not_approved\"\n}"
+            },
+            {
+              "name": "403 Subscription required",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"انتهى شهرك المجاني. تواصل مع الإدارة لتفعيل الاشتراك حتى تتمكن من نشر مناقصات جديدة.\",\n  \"errors\": [],\n  \"code\": \"subscription_required\"\n}"
+            },
+            {
+              "name": "409 Already published",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/publish",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "publish"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"هذه المناقصة منشورة مسبقاً.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Attach Tender File",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"path\": \"uploads/kRz81pQx.pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/attachments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "attachments"
+              ]
+            },
+            "description": "Institution only, own drafts. Upload the file first with POST /uploads, then send the returned `path` here. The path must exist in uploads/ and not be linked to anything else. Max 10 files per tender. Allowed types are those of /uploads (currently JPG, PNG, PDF; up to 10 MB)."
+          },
+          "response": [
+            {
+              "name": "201 Attached",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"path\": \"uploads/kRz81pQx.pdf\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/attachments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "attachments"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 7,\n    \"name\": \"kRz81pQx.pdf\",\n    \"mime_type\": \"application/pdf\",\n    \"size_bytes\": 2516582,\n    \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n    \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n  },\n  \"message\": \"تم إرفاق الملف.\"\n}"
+            },
+            {
+              "name": "422 Not uploaded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"path\": \"uploads/ghost.pdf\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/attachments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "attachments"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"الملف غير موجود. ارفعه أولاً.\",\n  \"errors\": {\n    \"path\": [\n      \"الملف غير موجود. ارفعه أولاً.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Not a draft",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"path\": \"uploads/kRz81pQx.pdf\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/attachments",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "attachments"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"يمكن تعديل المرفقات في المسودة فقط.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove Tender Attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/attachments/7",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "attachments",
+                "7"
+              ]
+            },
+            "description": "Institution only, own drafts. Removes the attachment and its file. An attachment that belongs to a different tender → 404."
+          },
+          "response": [
+            {
+              "name": "200 Removed",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/attachments/7",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "attachments",
+                    "7"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": null,\n  \"message\": \"تم حذف المرفق.\"\n}"
+            },
+            {
+              "name": "404 Not on this tender",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/attachments/7",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "attachments",
+                    "7"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"المرفق غير موجود في هذه المناقصة.\",\n  \"errors\": []\n}"
             }
           ]
         }

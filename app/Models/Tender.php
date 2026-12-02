@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasReferenceNumber;
+use App\Support\TenderRules;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -117,6 +118,15 @@ class Tender extends Model
     public function activities(): MorphMany
     {
         return $this->morphMany(ActivityLog::class, 'subject');
+    }
+
+    /** Share of the publish-mandatory fields already filled, 0–100 (the wizard's progress card). */
+    public function completionPercent(): int
+    {
+        $required = TenderRules::REQUIRED_FOR_PUBLISH;
+        $filled = collect($required)->filter(fn ($field) => filled($this->getAttribute($field)))->count();
+
+        return (int) round($filled / count($required) * 100);
     }
 
     /** Open and still before the deadline — the only state in which providers may submit offers. */

@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CraftsmanController;
 use App\Http\Controllers\Institution\SubscriptionController;
+use App\Http\Controllers\Institution\TenderAttachmentController;
+use App\Http\Controllers\Institution\TenderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferenceDataController;
 use App\Http\Controllers\ServiceRequestController;
@@ -19,6 +21,7 @@ Route::get('/governorates', [ReferenceDataController::class, 'governorates']);
 Route::get('/governorates/{governorate}/areas', [ReferenceDataController::class, 'areas']);
 Route::get('/services', [ReferenceDataController::class, 'services']);
 Route::get('/activity-types', [ReferenceDataController::class, 'activityTypes']);
+Route::get('/tender-categories', [ReferenceDataController::class, 'tenderCategories']);
 
 Route::get('/craftsmen', [CraftsmanController::class, 'index']);
 Route::get('/craftsmen/featured', [CraftsmanController::class, 'featured']);
@@ -73,4 +76,14 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
     ->prefix('institution')
     ->group(function () {
         Route::get('/subscription', [SubscriptionController::class, 'show']);
+
+        Route::post('/tenders', [TenderController::class, 'store']);
+        Route::get('/tenders/{tender}', [TenderController::class, 'show']);
+        Route::patch('/tenders/{tender}', [TenderController::class, 'update']);
+        Route::delete('/tenders/{tender}', [TenderController::class, 'destroy']);
+        Route::post('/tenders/{tender}/publish', [TenderController::class, 'publish'])
+            ->middleware(['approved.account', 'active.subscription']);
+
+        Route::post('/tenders/{tender}/attachments', [TenderAttachmentController::class, 'store']);
+        Route::delete('/tenders/{tender}/attachments/{attachment}', [TenderAttachmentController::class, 'destroy']);
     });
