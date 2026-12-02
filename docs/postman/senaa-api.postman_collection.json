@@ -4351,7 +4351,7 @@
           ]
         },
         {
-          "name": "Update Tender Draft",
+          "name": "Update Tender",
           "request": {
             "method": "PATCH",
             "header": [
@@ -4388,7 +4388,7 @@
                 "52"
               ]
             },
-            "description": "Institution only, own drafts. Later wizard steps (4.png, 5.png). Every field is optional; only sent fields change. `title` cannot be blanked. `service_ids` replaces the list (send [] to clear). Lines in scope_of_work / qualification_requirements become scope_items / requirement_items (leading bullets stripped).\n\nOn a published tender → 409 (editing published tenders is a separate endpoint, S3-04)."
+            "description": "Institution only, own tenders. One endpoint, two modes chosen by the tender status:\n\n**Draft** — wizard saves (4.png, 5.png). Every field optional; only sent fields change. `title` cannot be blanked. `service_ids` replaces the list (send [] to clear).\n\n**Open / paused** — \"تعديل العطاء\" (13.png). Editable: title, estimated_budget, offers_deadline, plus scope_of_work, qualification_requirements, category_id only until the first offer arrives (after that → 422, use \"إضافة توضيح\"). `reason` is required and appears in the activity log with old/new values. Once offers exist the deadline can only move later. Other fields are ignored.\n\nAwarded / completed / cancelled → 409."
           },
           "response": [
             {
@@ -4492,7 +4492,7 @@
               "body": "{\n  \"success\": false,\n  \"message\": \"المنطقة المختارة لا تتبع المحافظة المحددة.\",\n  \"errors\": {\n    \"area_id\": [\n      \"المنطقة المختارة لا تتبع المحافظة المحددة.\"\n    ]\n  }\n}"
             },
             {
-              "name": "409 Not a draft",
+              "name": "200 Live edit",
               "originalRequest": {
                 "method": "PATCH",
                 "header": [
@@ -4511,7 +4511,107 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n  \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n  \"estimated_budget\": 150000,\n  \"execution_duration_days\": 102,\n  \"expected_start_date\": \"2026-12-20\",\n  \"offers_deadline\": \"2026-12-12 12:00:00\"\n}",
+                  "raw": "{\n  \"title\": \"ترميم مدرسة في خان يونس\",\n  \"estimated_budget\": 165000,\n  \"reason\": \"تحديث الميزانية بعد دراسة الموقع\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"open\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 165000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": true,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"offers_count\": 12,\n    \"stats\": {\n      \"views_count\": 284,\n      \"saves_count\": 31,\n      \"inquiries_count\": 0\n    },\n    \"project_id\": null,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم حفظ التعديلات.\"\n}"
+            },
+            {
+              "name": "422 Locked after first offer",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"scope_of_work\": \"نطاق جديد\",\n  \"reason\": \"تعديل\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن تعديل نطاق الأعمال أو المتطلبات أو التصنيف بعد استلام أول عرض. استخدم «إضافة توضيح» بدلاً من ذلك.\",\n  \"errors\": {\n    \"scope_of_work\": [\n      \"لا يمكن تعديل نطاق الأعمال أو المتطلبات أو التصنيف بعد استلام أول عرض. استخدم «إضافة توضيح» بدلاً من ذلك.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Wrong status",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"ترميم مدرسة في خان يونس\",\n  \"estimated_budget\": 165000,\n  \"reason\": \"تحديث الميزانية بعد دراسة الموقع\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -4539,7 +4639,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": false,\n  \"message\": \"هذا الإجراء متاح للمسودات فقط.\",\n  \"errors\": []\n}"
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن تعديل هذه المناقصة في حالتها الحالية.\",\n  \"errors\": []\n}"
             }
           ]
         },
@@ -4943,6 +5043,614 @@
                 }
               ],
               "body": "{\n  \"success\": false,\n  \"message\": \"هذه المناقصة منشورة مسبقاً.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Extend Tender Deadline",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"offers_deadline\": \"2026-12-15 12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/extend-deadline",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "extend-deadline"
+              ]
+            },
+            "description": "Institution only, open or paused tenders. \"تمديد الموعد\" (9.png). New deadline must be after the current one and at least 1 hour from now. Logged as \"تم تمديد الموعد النهائي لمدة 3 أيام\". A paused tender whose deadline passed is extended here, then resumed."
+          },
+          "response": [
+            {
+              "name": "200 Extended",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offers_deadline\": \"2026-12-15 12:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/extend-deadline",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "extend-deadline"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"open\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-15T12:00:00.000000Z\",\n    \"is_accepting_offers\": true,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"offers_count\": 12,\n    \"stats\": {\n      \"views_count\": 284,\n      \"saves_count\": 31,\n      \"inquiries_count\": 0\n    },\n    \"project_id\": null,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم تمديد الموعد النهائي.\"\n}"
+            },
+            {
+              "name": "422 Not later",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offers_deadline\": \"2026-12-15 12:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/extend-deadline",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "extend-deadline"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"الموعد الجديد يجب أن يكون بعد الموعد الحالي.\",\n  \"errors\": {\n    \"offers_deadline\": [\n      \"الموعد الجديد يجب أن يكون بعد الموعد الحالي.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Wrong status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"offers_deadline\": \"2026-12-15 12:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/extend-deadline",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "extend-deadline"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن تمديد موعد هذه المناقصة في حالتها الحالية.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Pause Tender",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/pause",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "pause"
+              ]
+            },
+            "description": "Institution only, open tenders. \"إيقاف مؤقت\" (8.png menu) — stops new offers (is_accepting_offers=false). Shown under the \"open\" tab with status \"paused\"."
+          },
+          "response": [
+            {
+              "name": "200 Paused",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/pause",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "pause"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"paused\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": false,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"offers_count\": 12,\n    \"stats\": {\n      \"views_count\": 284,\n      \"saves_count\": 31,\n      \"inquiries_count\": 0\n    },\n    \"project_id\": null,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم إيقاف استقبال العروض مؤقتاً.\"\n}"
+            },
+            {
+              "name": "409 Not open",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/pause",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "pause"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"يمكن إيقاف المناقصات المفتوحة فقط.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Resume Tender",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/resume",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "resume"
+              ]
+            },
+            "description": "Institution only, paused tenders. Back to open. If the deadline already passed → 409: extend it first."
+          },
+          "response": [
+            {
+              "name": "200 Resumed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/resume",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "resume"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"open\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": true,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"offers_count\": 12,\n    \"stats\": {\n      \"views_count\": 284,\n      \"saves_count\": 31,\n      \"inquiries_count\": 0\n    },\n    \"project_id\": null,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم استئناف استقبال العروض.\"\n}"
+            },
+            {
+              "name": "409 Deadline passed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/resume",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "resume"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"انتهى الموعد النهائي لتقديم العروض. مدّد الموعد أولاً ثم استأنف.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Tender",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"تغيّر نطاق المشروع بعد تقييم الأضرار\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/cancel",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "cancel"
+              ]
+            },
+            "description": "Institution only, draft / open / paused tenders. `reason` required (max 500). Every offer still in play (new, reviewed, shortlisted) becomes rejected with reason \"تم إلغاء المناقصة\". Awarded or completed → 409. Final — there is no un-cancel."
+          },
+          "response": [
+            {
+              "name": "200 Cancelled",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"تغيّر نطاق المشروع بعد تقييم الأضرار\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/cancel",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 52,\n    \"reference_number\": \"TEN-2026-0052\",\n    \"draft_number\": null,\n    \"status\": \"cancelled\",\n    \"title\": \"ترميم مدرسة في خان يونس\",\n    \"category\": {\n      \"id\": 1,\n      \"slug\": \"construction\",\n      \"name\": \"مقاولات وبناء\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 31,\n      \"name\": \"حي الأمل\"\n    },\n    \"latitude\": 31.3462,\n    \"longitude\": 34.3061,\n    \"description\": \"ترميم شامل للمبنى يشمل معالجة الأضرار الإنشائية وأعمال العزل والكهرباء.\",\n    \"scope_of_work\": \"إزالة ومعالجة الأجزاء المتضررة\\nتنفيذ أعمال العزل والتشطيبات\\nفحص الأعمال وتسليم الموقع\",\n    \"scope_items\": [\n      \"إزالة ومعالجة الأجزاء المتضررة\",\n      \"تنفيذ أعمال العزل والتشطيبات\",\n      \"فحص الأعمال وتسليم الموقع\"\n    ],\n    \"qualification_requirements\": \"سجل تجاري ساري\\nخبرة لا تقل عن 5 سنوات\",\n    \"requirement_items\": [\n      \"سجل تجاري ساري\",\n      \"خبرة لا تقل عن 5 سنوات\"\n    ],\n    \"services\": [\n      {\n        \"id\": 2,\n        \"name\": \"كهربائي\"\n      }\n    ],\n    \"estimated_budget\": 150000,\n    \"execution_duration_days\": 102,\n    \"expected_start_date\": \"2026-12-20\",\n    \"offers_deadline\": \"2026-12-12T12:00:00.000000Z\",\n    \"is_accepting_offers\": false,\n    \"contact\": {\n      \"name\": \"جمعية الأمل الخيرية\",\n      \"title\": null,\n      \"email\": \"info@alamal.ps\"\n    },\n    \"attachments\": [\n      {\n        \"id\": 7,\n        \"name\": \"kRz81pQx.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 2516582,\n        \"url\": \"https://back-end-production-9aa3.up.railway.app/storage/uploads/kRz81pQx.pdf\",\n        \"created_at\": \"2026-12-02T09:10:00.000000Z\"\n      }\n    ],\n    \"completion_percent\": 100,\n    \"offers_count\": 12,\n    \"stats\": {\n      \"views_count\": 284,\n      \"saves_count\": 31,\n      \"inquiries_count\": 0\n    },\n    \"project_id\": null,\n    \"published_at\": \"2026-12-02T09:20:00.000000Z\",\n    \"created_at\": \"2026-12-02T09:00:00.000000Z\",\n    \"updated_at\": \"2026-12-02T09:05:00.000000Z\"\n  },\n  \"message\": \"تم إلغاء المناقصة.\"\n}"
+            },
+            {
+              "name": "422 Validation",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/cancel",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"سبب الإلغاء مطلوب.\",\n  \"errors\": {\n    \"reason\": [\n      \"سبب الإلغاء مطلوب.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Wrong status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"تغيّر نطاق المشروع بعد تقييم الأضرار\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/cancel",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "cancel"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن إلغاء هذه المناقصة في حالتها الحالية.\",\n  \"errors\": []\n}"
             }
           ]
         },

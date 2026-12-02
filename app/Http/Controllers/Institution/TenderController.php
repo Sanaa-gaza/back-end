@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Institution;
 
 use App\Actions\Tenders\PublishTender;
+use App\Actions\Tenders\TenderTransitions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Institution\ListTendersRequest;
 use App\Http\Requests\Institution\PublishTenderRequest;
@@ -23,16 +24,13 @@ class TenderController extends Controller
 {
     use ApiResponse;
 
-    private const RELATIONS = ['category', 'governorate', 'area', 'services', 'attachments', 'project'];
-
     private const DRAFT_ONLY = 'هذا الإجراء متاح للمسودات فقط.';
 
     private const PER_PAGE = 15;
 
-    /** Every single-tender response goes through here, so the shape never differs. */
     private function present(Tender $tender): TenderResource
     {
-        return new TenderResource($tender->load(self::RELATIONS)->loadCount('offers'));
+        return TenderResource::full($tender);
     }
 
     /** Tenders list (7.png): tabs with counts, search, newest activity first. */
@@ -129,12 +127,19 @@ class TenderController extends Controller
         return $this->success($this->present($tender));
     }
 
-    public function update(UpdateTenderRequest $request, Tender $tender): JsonResponse
+    public function update(UpdateTenderRequest $request, Tender $tender, TenderTransitions $transitions): JsonResponse
     {
         Gate::authorize('update', $tender);
 
+        if ($request->isLiveEdit()) {
+            $data = $request->validated();
+            $tender = $transitions->edit($tender, $request->user(), Arr::except($data, ['reason']), $data['reason']);
+
+            return $this->success($this->present($tender), 'تم حفظ التعديلات.');
+        }
+
         if ($tender->status !== 'draft') {
-            return $this->error(self::DRAFT_ONLY, [], 409);
+            return $this->error('لا يمكن تعديل هذه المناقصة في حالتها الحالية.', [], 409);
         }
 
         $data = $request->validated();

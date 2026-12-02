@@ -2,15 +2,23 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Tender;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * Full tender as the institution sees it. Expects category, governorate, area,
- * services and attachments to be loaded.
+ * Full tender as the institution sees it. Build it with TenderResource::full()
+ * so every endpoint returns the same shape.
  */
 class TenderResource extends JsonResource
 {
+    public const RELATIONS = ['category', 'governorate', 'area', 'services', 'attachments', 'project'];
+
+    public static function full(Tender $tender): self
+    {
+        return new self($tender->load(self::RELATIONS)->loadCount('offers'));
+    }
+
     public function toArray(Request $request): array
     {
         return [

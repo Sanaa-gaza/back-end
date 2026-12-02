@@ -93,6 +93,37 @@ class TenderRules
         return $rules;
     }
 
+    /** Editable on a published (open/paused) tender — the "تعديل العطاء" modal (13.png). */
+    public const LIVE_EDITABLE = ['title', 'estimated_budget', 'offers_deadline'];
+
+    /** Also editable on a published tender, but only until the first offer arrives. */
+    public const LIVE_EDITABLE_BEFORE_OFFERS = ['scope_of_work', 'qualification_requirements', 'category_id'];
+
+    /** Editing a published tender: a reason is always required and logged. */
+    public static function live(): array
+    {
+        $base = self::base();
+        $rules = [];
+
+        foreach ([...self::LIVE_EDITABLE, ...self::LIVE_EDITABLE_BEFORE_OFFERS] as $field) {
+            $rules[$field] = array_merge(['sometimes', 'required'], $base[$field]);
+        }
+
+        $rules['offers_deadline'] = ['sometimes', 'required', 'date', 'after:'.now()->addHour()->toDateTimeString()];
+        $rules['reason'] = ['required', 'string', 'max:500'];
+
+        return $rules;
+    }
+
+    public static function liveMessages(): array
+    {
+        return [
+            ...self::messages(),
+            'reason.required' => 'سبب التعديل مطلوب، وسيظهر في سجل النشاط.',
+            'reason.max' => 'سبب التعديل يجب ألا يتجاوز 500 حرف.',
+        ];
+    }
+
     public static function areaBelongsToGovernorate(?int $governorateId, ?int $areaId): bool
     {
         if ($governorateId === null || $areaId === null) {

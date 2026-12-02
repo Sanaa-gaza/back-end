@@ -12,6 +12,7 @@ use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
 use App\Http\Controllers\Institution\TenderController;
+use App\Http\Controllers\Institution\TenderStatusController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferenceDataController;
 use App\Http\Controllers\ServiceRequestController;
@@ -85,6 +86,11 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
         Route::delete('/tenders/{tender}', [TenderController::class, 'destroy']);
         Route::post('/tenders/{tender}/publish', [TenderController::class, 'publish'])
             ->middleware(['approved.account', 'active.subscription']);
+
+        Route::post('/tenders/{tender}/extend-deadline', [TenderStatusController::class, 'extendDeadline']);
+        Route::post('/tenders/{tender}/pause', [TenderStatusController::class, 'pause']);
+        Route::post('/tenders/{tender}/resume', [TenderStatusController::class, 'resume']);
+        Route::post('/tenders/{tender}/cancel', [TenderStatusController::class, 'cancel']);
 
         Route::get('/tenders/{tender}/activity', [TenderActivityController::class, 'index']);
 

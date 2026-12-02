@@ -88,9 +88,10 @@ class UpdateTenderDraftTest extends TestCase
             ->assertJsonValidationErrors('offers_deadline');
     }
 
-    public function test_published_tender_cannot_be_edited_here(): void
+    public function test_awarded_tender_cannot_be_edited(): void
     {
-        $tender = Tender::factory()->open()->create();
+        // Open/paused tenders have their own edit mode (EditPublishedTenderTest).
+        $tender = Tender::factory()->awarded()->create();
 
         $this->patchAs($tender->institution->user, $tender, ['title' => 'عنوان جديد'])->assertStatus(409);
     }
