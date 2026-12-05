@@ -3,6 +3,9 @@
 namespace App\Support;
 
 use App\Models\Area;
+use App\Models\Tender;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
 
 /**
@@ -175,5 +178,28 @@ class TenderRules
             'service_ids.*.exists' => 'إحدى الخدمات المختارة غير موجودة.',
             'service_ids.*.distinct' => 'لا يمكن تكرار نفس الخدمة.',
         ];
+    }
+
+    /** Statuses in which the institution may message applicants or add a clarification (S3-05). */
+    public const COMMUNICATION_STATUSES = ['open', 'paused'];
+
+    /**
+     * Everyone who applied and has not withdrawn — the audience of tender-wide notices.
+     *
+     * @return Collection<int, User>
+     */
+    public static function applicants(Tender $tender): Collection
+    {
+        return User::whereIn('id', self::applicantIds($tender))->get();
+    }
+
+    public static function applicantsCount(Tender $tender): int
+    {
+        return $tender->offers()->where('status', '!=', 'withdrawn')->distinct()->count('provider_id');
+    }
+
+    private static function applicantIds(Tender $tender)
+    {
+        return $tender->offers()->where('status', '!=', 'withdrawn')->select('provider_id');
     }
 }

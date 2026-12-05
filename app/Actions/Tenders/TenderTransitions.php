@@ -8,7 +8,7 @@ use App\Models\User;
 use App\Notifications\TenderCancelled;
 use App\Notifications\TenderDeadlineExtended;
 use App\Support\ActivityLogger;
-use Illuminate\Database\Eloquent\Collection;
+use App\Support\TenderRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -74,7 +74,7 @@ class TenderTransitions
         });
 
         // Sent after the transaction commits, so a rolled-back change never notifies anyone.
-        Notification::send($this->applicants($tender), new TenderDeadlineExtended($tender));
+        Notification::send(TenderRules::applicants($tender), new TenderDeadlineExtended($tender));
 
         return $tender;
     }
@@ -130,22 +130,9 @@ class TenderTransitions
             return $tender;
         });
 
-        Notification::send($this->applicants($tender), new TenderCancelled($tender));
+        Notification::send(TenderRules::applicants($tender), new TenderCancelled($tender));
 
         return $tender;
-    }
-
-    /**
-     * Everyone who applied and has not withdrawn — the audience of tender-wide notices.
-     *
-     * @return Collection<int, User>
-     */
-    private function applicants(Tender $tender): Collection
-    {
-        return User::whereIn(
-            'id',
-            $tender->offers()->where('status', '!=', 'withdrawn')->select('provider_id')
-        )->get();
     }
 
     /**

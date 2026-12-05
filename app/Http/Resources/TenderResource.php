@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Tender;
+use App\Support\TenderRules;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -61,6 +62,8 @@ class TenderResource extends JsonResource
             'attachments' => AttachmentResource::collection($this->whenLoaded('attachments')),
             'completion_percent' => $this->resource->completionPercent(),
             'offers_count' => $this->whenCounted('offers', fn ($count) => (int) $count),
+            // Recipients of "رسالة للمتقدمين" (11.png): offers not withdrawn.
+            'applicants_count' => TenderRules::applicantsCount($this->resource),
             // "حالة النشر" card (8.png). Inquiries arrive with the provider dashboard.
             'stats' => [
                 'views_count' => $this->views_count ?? 0,

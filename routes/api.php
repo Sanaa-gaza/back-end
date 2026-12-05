@@ -11,6 +11,8 @@ use App\Http\Controllers\CraftsmanController;
 use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
+use App\Http\Controllers\Institution\TenderBroadcastController;
+use App\Http\Controllers\Institution\TenderClarificationController;
 use App\Http\Controllers\Institution\TenderController;
 use App\Http\Controllers\Institution\TenderStatusController;
 use App\Http\Controllers\NotificationController;
@@ -100,6 +102,10 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
         Route::post('/tenders/{tender}/cancel', [TenderStatusController::class, 'cancel']);
 
         Route::get('/tenders/{tender}/activity', [TenderActivityController::class, 'index']);
+
+        Route::post('/tenders/{tender}/broadcasts', [TenderBroadcastController::class, 'store']);
+        Route::get('/tenders/{tender}/clarifications', [TenderClarificationController::class, 'index']);
+        Route::post('/tenders/{tender}/clarifications', [TenderClarificationController::class, 'store']);
 
         Route::post('/tenders/{tender}/attachments', [TenderAttachmentController::class, 'store']);
         Route::delete('/tenders/{tender}/attachments/{attachment}', [TenderAttachmentController::class, 'destroy']);
