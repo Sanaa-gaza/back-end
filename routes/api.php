@@ -13,6 +13,7 @@ use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
 use App\Http\Controllers\Institution\TenderController;
 use App\Http\Controllers\Institution\TenderStatusController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferenceDataController;
 use App\Http\Controllers\ServiceRequestController;
@@ -58,6 +59,12 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account'])->group(f
     Route::post('/service-requests/{serviceRequest}/reject', [ServiceRequestController::class, 'reject']);
     Route::post('/service-requests/{serviceRequest}/complete', [ServiceRequestController::class, 'complete']);
     Route::post('/service-requests/{serviceRequest}/review', [ServiceRequestController::class, 'review']);
+
+    // Sprint 3 — the bell, shared by every role.
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 });
 
 Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:admin'])

@@ -5,9 +5,13 @@ namespace App\Actions\Tenders;
 use App\Exceptions\InvalidTenderTransition;
 use App\Models\Tender;
 use App\Models\User;
+use App\Notifications\TenderCancelled;
+use App\Notifications\TenderDeadlineExtended;
 use App\Support\ActivityLogger;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Status changes on a published tender (Sprint 3 spec, S3-04). Each one locks
@@ -47,7 +51,7 @@ class TenderTransitions
 
     public function extendDeadline(Tender $tender, User $actor, Carbon $deadline): Tender
     {
-        return $this->locked($tender, self::EDITABLE_WHILE_LIVE, 'لا يمكن تمديد موعد هذه المناقصة في حالتها الحالية.', function (Tender $tender) use ($actor, $deadline) {
+        $tender = $this->locked($tender, self::EDITABLE_WHILE_LIVE, 'لا يمكن تمديد موعد هذه المناقصة في حالتها الحالية.', function (Tender $tender) use ($actor, $deadline) {
             $old = $tender->offers_deadline;
 
             if ($old && $deadline->lessThanOrEqualTo($old)) {
@@ -68,6 +72,11 @@ class TenderTransitions
 
             return $tender;
         });
+
+        // Sent after the transaction commits, so a rolled-back change never notifies anyone.
+        Notification::send($this->applicants($tender), new TenderDeadlineExtended($tender));
+
+        return $tender;
     }
 
     public function pause(Tender $tender, User $actor): Tender
@@ -97,7 +106,7 @@ class TenderTransitions
     /** Also rejects every offer still in play, so providers are not left waiting. */
     public function cancel(Tender $tender, User $actor, string $reason): Tender
     {
-        return $this->locked($tender, ['draft', 'open', 'paused'], 'لا يمكن إلغاء هذه المناقصة في حالتها الحالية.', function (Tender $tender) use ($actor, $reason) {
+        $tender = $this->locked($tender, ['draft', 'open', 'paused'], 'لا يمكن إلغاء هذه المناقصة في حالتها الحالية.', function (Tender $tender) use ($actor, $reason) {
             $tender->forceFill([
                 'status' => 'cancelled',
                 'cancellation_reason' => $reason,
@@ -120,6 +129,23 @@ class TenderTransitions
 
             return $tender;
         });
+
+        Notification::send($this->applicants($tender), new TenderCancelled($tender));
+
+        return $tender;
+    }
+
+    /**
+     * Everyone who applied and has not withdrawn — the audience of tender-wide notices.
+     *
+     * @return Collection<int, User>
+     */
+    private function applicants(Tender $tender): Collection
+    {
+        return User::whereIn(
+            'id',
+            $tender->offers()->where('status', '!=', 'withdrawn')->select('provider_id')
+        )->get();
     }
 
     /**

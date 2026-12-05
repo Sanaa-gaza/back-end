@@ -5962,6 +5962,374 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Notifications",
+      "description": "Sprint 3 — in-platform notifications, shared by every role (not under /institution).",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications?category=&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Any logged-in role. The bell list (Sprint 3 spec, S3-15, 2.png), newest first, 20 per page.\n\nQuery: `category` = requests | tenders | financial (omit for all) · `page`.\n\nEach item: id (uuid), category, type (pick the icon from it), title, body, action_url (frontend route to open on click), is_read, read_at, created_at (\"منذ 5 د\" is computed in the browser).\n\n`meta.unread_count` is the total unread across all categories — use it for the bell badge.\n\nTypes so far: tender.deadline_extended, tender.cancelled (to providers), subscription.activated (to institutions). More arrive with each feature (offer.received, …)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications?category=&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"notifications\": [\n      {\n        \"id\": \"9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11\",\n        \"category\": \"tenders\",\n        \"type\": \"offer.received\",\n        \"title\": \"عرض جديد على مناقصتك\",\n        \"body\": \"قدّم «شركة البناء الحديث» عرضاً على المناقصة «ترميم مدرسة في خان يونس» (TEN-2026-0052).\",\n        \"action_url\": \"/dashboard/institution/tenders/52/offers\",\n        \"is_read\": false,\n        \"read_at\": null,\n        \"created_at\": \"2026-12-05T09:55:00.000000Z\"\n      },\n      {\n        \"id\": \"9d1f4b90-1a2c-4d8e-8f40-7c3e5b9a2e07\",\n        \"category\": \"financial\",\n        \"type\": \"subscription.activated\",\n        \"title\": \"تم تفعيل اشتراكك\",\n        \"body\": \"تم تفعيل اشتراكك حتى 2027-03-05. يمكنك الآن نشر المناقصات.\",\n        \"action_url\": \"/dashboard/institution/subscription\",\n        \"is_read\": true,\n        \"read_at\": \"2026-12-05T10:01:00.000000Z\",\n        \"created_at\": \"2026-12-05T08:30:00.000000Z\"\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 2,\n      \"unread_count\": 1\n    }\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "422 Bad category",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications?category=spam",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "category",
+                      "value": "spam"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"تصنيف الإشعارات غير صالح.\",\n  \"errors\": {\n    \"category\": [\n      \"تصنيف الإشعارات غير صالح.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unread Notifications Count",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/unread-count",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "unread-count"
+              ]
+            },
+            "description": "Any logged-in role. Lightweight call for polling the bell badge."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications/unread-count",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "unread-count"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"unread_count\": 3\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11",
+                "read"
+              ]
+            },
+            "description": "Any logged-in role. Marks one notification as read — call it when the user clicks the notification, before navigating to action_url. Someone else's or unknown id → 404."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications/9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11",
+                    "read"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": \"9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11\",\n    \"category\": \"tenders\",\n    \"type\": \"offer.received\",\n    \"title\": \"عرض جديد على مناقصتك\",\n    \"body\": \"قدّم «شركة البناء الحديث» عرضاً على المناقصة «ترميم مدرسة في خان يونس» (TEN-2026-0052).\",\n    \"action_url\": \"/dashboard/institution/tenders/52/offers\",\n    \"is_read\": true,\n    \"read_at\": \"2026-12-05T10:05:00.000000Z\",\n    \"created_at\": \"2026-12-05T09:55:00.000000Z\"\n  },\n  \"message\": \"تم تعيين الإشعار كمقروء.\"\n}"
+            },
+            {
+              "name": "404 Not found",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications/9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11/read",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "9d1f4c2a-6b7e-4f3a-9c51-2e8b7a0d4f11",
+                    "read"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"الإشعار غير موجود.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notifications/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notifications",
+                "read-all"
+              ]
+            },
+            "description": "Any logged-in role. \"تعيين الكل كمقروء\" (2.png)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/notifications/read-all",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "notifications",
+                    "read-all"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"unread_count\": 0\n  },\n  \"message\": \"تم تعيين كل الإشعارات كمقروءة.\"\n}"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ActivateSubscriptionRequest;
 use App\Http\Resources\SubscriptionResource;
 use App\Models\Institution;
+use App\Notifications\SubscriptionActivated;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,8 @@ class AdminSubscriptionController extends Controller
         });
 
         $institution->refresh()->load('subscriptionActivations');
+
+        $institution->user?->notify(new SubscriptionActivated($institution->subscription_ends_at));
 
         return $this->success(
             new SubscriptionResource($institution),
