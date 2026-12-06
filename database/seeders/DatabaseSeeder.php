@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             AreaSeeder::class,
             ServiceSeeder::class,
             ServiceContentSeeder::class,
+            TenderCategorySeeder::class,
             AdminSeeder::class,
         ]);
 

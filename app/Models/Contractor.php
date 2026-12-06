@@ -13,6 +13,7 @@ class Contractor extends Model
     protected $fillable = [
         'user_id',
         'workers_count',
+        'years_experience',
         'main_specialization',
         'license_file_path',
         'description',

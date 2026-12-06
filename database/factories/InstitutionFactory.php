@@ -26,6 +26,44 @@ class InstitutionFactory extends Factory
             'license_file_path' => 'institutions/licenses/'.fake()->uuid().'.pdf',
             'description' => fake()->text(200),
             'status' => 'pending',
+            // Set explicitly (not left to the model's creating hook) because seeders run
+            // under WithoutModelEvents, where that hook never fires.
+            'trial_ends_at' => now()->addDays(config('subscriptions.trial_days')),
         ];
+    }
+
+    public function approved(): static
+    {
+        return $this->state(fn () => [
+            'status' => 'approved',
+            'verified_at' => now(),
+        ]);
+    }
+
+    /** Inside the free month, no paid subscription. */
+    public function inTrial(): static
+    {
+        return $this->state(fn () => [
+            'trial_ends_at' => now()->addDays(10),
+            'subscription_ends_at' => null,
+        ]);
+    }
+
+    /** Free month over and never subscribed — cannot publish. */
+    public function trialExpired(): static
+    {
+        return $this->state(fn () => [
+            'trial_ends_at' => now()->subDays(5),
+            'subscription_ends_at' => null,
+        ]);
+    }
+
+    /** Free month over, but an admin-activated subscription is running. */
+    public function subscribed(): static
+    {
+        return $this->state(fn () => [
+            'trial_ends_at' => now()->subDays(40),
+            'subscription_ends_at' => now()->addDays(20),
+        ]);
     }
 }
