@@ -6525,6 +6525,228 @@
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"clarifications\": [\n      {\n        \"id\": 3,\n        \"category\": \"technical\",\n        \"title\": \"توضيح متطلبات الضمان الإنشائي\",\n        \"body\": \"يجب أن يغطي الضمان مدة لا تقل عن 10 سنوات.\",\n        \"author\": {\n          \"id\": 14,\n          \"name\": \"بلدية خان يونس\"\n        },\n        \"created_at\": \"2026-12-05T10:20:00.000000Z\"\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
             }
           ]
+        },
+        {
+          "name": "List All Offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/offers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "stage",
+                  "value": "awaiting",
+                  "disabled": true,
+                  "description": "awaiting | executing | completed (omit = all)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "new | reviewed | shortlisted | accepted | rejected"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "tender title / reference, or provider name"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Institution only. \"العروض\" (14.png): offers on all of the institution's tenders, newest first, 15 per page.\n\nTabs (`stage`) follow the **tender** stage: awaiting = tender open/paused · executing = awarded · completed = completed. The row badge is the **offer** `status`.\n\n`meta.counts` = { all, awaiting, executing, completed }, following search/status but not the selected tab.\n\nWithdrawn offers never appear. Listing does not change an offer's status (opening its details does)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers"
+                  ],
+                  "query": [
+                    {
+                      "key": "stage",
+                      "value": "awaiting",
+                      "disabled": true,
+                      "description": "awaiting | executing | completed (omit = all)"
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true,
+                      "description": "new | reviewed | shortlisted | accepted | rejected"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "tender title / reference, or provider name"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"offers\": [\n      {\n        \"id\": 11,\n        \"reference_number\": \"OFF-2026-0011\",\n        \"status\": \"new\",\n        \"total_price\": 20000,\n        \"execution_duration_days\": 86,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"tender\": {\n          \"id\": 52,\n          \"title\": \"ترميم مجلس الإدارة\",\n          \"reference_number\": \"TEN-2026-0048\",\n          \"status\": \"open\",\n          \"applicants_count\": 12\n        },\n        \"provider\": {\n          \"id\": 41,\n          \"name\": \"شركة الأفق للمقاولات\",\n          \"type\": \"contractor\"\n        }\n      },\n      {\n        \"id\": 12,\n        \"reference_number\": \"OFF-2026-0012\",\n        \"status\": \"reviewed\",\n        \"total_price\": 100000,\n        \"execution_duration_days\": 81,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"tender\": {\n          \"id\": 52,\n          \"title\": \"تمديدات كهرباء\",\n          \"reference_number\": \"TEN-2026-0050\",\n          \"status\": \"open\",\n          \"applicants_count\": 8\n        },\n        \"provider\": {\n          \"id\": 42,\n          \"name\": \"فريق كهرباء\",\n          \"type\": \"craftsman\"\n        }\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 2,\n      \"counts\": {\n        \"all\": 4,\n        \"awaiting\": 2,\n        \"executing\": 1,\n        \"completed\": 1\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tender Applicants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/offers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "new | reviewed | shortlisted | accepted | rejected"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "newest (default) | price_asc | price_desc | duration_asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Institution only, own tenders. \"المتقدمون\" (15.png): header + one card per applicant, 20 per page.\n\n`provider`: type craftsman | contractor. specialization = craft name (craftsman) or main specialization (contractor). bio = craftsman bio / contractor description. photo_path for craftsmen only (null for contractors). avg_rating for craftsmen only.\n\n`meta.status_counts` = { all, new, reviewed, shortlisted, accepted, rejected } for the offer tabs. Withdrawn offers never appear. The \"للمقارنة\" checkbox is frontend state until the compare endpoint (S3-08)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true,
+                      "description": "new | reviewed | shortlisted | accepted | rejected"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "disabled": true,
+                      "description": "newest (default) | price_asc | price_desc | duration_asc"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\",\n      \"applicants_count\": 12,\n      \"estimated_budget\": 150000,\n      \"execution_duration_days\": 102,\n      \"offers_deadline\": \"2026-12-15T12:00:00.000000Z\"\n    },\n    \"offers\": [\n      {\n        \"id\": 11,\n        \"reference_number\": \"OFF-2026-0011\",\n        \"status\": \"new\",\n        \"total_price\": 1980,\n        \"execution_duration_days\": 60,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"provider\": {\n          \"id\": 41,\n          \"name\": \"أحمد خالد\",\n          \"type\": \"craftsman\",\n          \"specialization\": \"سباكة\",\n          \"years_experience\": 8,\n          \"location\": \"خانيونس، المواصي\",\n          \"bio\": \"أقدم خدمات الترميم وصيانة الأثاث الخشبي بجودة عالية واهتمام بالتفاصيل\",\n          \"photo_path\": \"craftsmen/photos/3f2a.jpg\",\n          \"is_verified\": true,\n          \"avg_rating\": 4.6\n        }\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 12,\n      \"status_counts\": {\n        \"all\": 12,\n        \"new\": 7,\n        \"reviewed\": 3,\n        \"shortlisted\": 2,\n        \"accepted\": 0,\n        \"rejected\": 0\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
         }
       ]
     },

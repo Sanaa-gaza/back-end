@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CraftsmanController;
+use App\Http\Controllers\Institution\OfferController;
 use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
@@ -102,6 +103,9 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
         Route::post('/tenders/{tender}/cancel', [TenderStatusController::class, 'cancel']);
 
         Route::get('/tenders/{tender}/activity', [TenderActivityController::class, 'index']);
+
+        Route::get('/offers', [OfferController::class, 'index']);
+        Route::get('/tenders/{tender}/offers', [OfferController::class, 'forTender']);
 
         Route::post('/tenders/{tender}/broadcasts', [TenderBroadcastController::class, 'store']);
         Route::get('/tenders/{tender}/clarifications', [TenderClarificationController::class, 'index']);
