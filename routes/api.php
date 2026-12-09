@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CraftsmanController;
 use App\Http\Controllers\Institution\OfferController;
+use App\Http\Controllers\Institution\OfferReviewController;
 use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
@@ -105,6 +106,13 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
         Route::get('/tenders/{tender}/activity', [TenderActivityController::class, 'index']);
 
         Route::get('/offers', [OfferController::class, 'index']);
+        Route::get('/offers/{offer}', [OfferReviewController::class, 'show']);
+        Route::put('/offers/{offer}/note', [OfferReviewController::class, 'updateNote']);
+        Route::post('/offers/{offer}/shortlist', [OfferReviewController::class, 'shortlist']);
+        Route::delete('/offers/{offer}/shortlist', [OfferReviewController::class, 'unshortlist']);
+        Route::post('/offers/{offer}/reject', [OfferReviewController::class, 'reject']);
+        Route::post('/offers/{offer}/accept', [OfferReviewController::class, 'accept']);
+        Route::post('/offers/{offer}/clarification-request', [OfferReviewController::class, 'requestClarification']);
         Route::get('/tenders/{tender}/offers', [OfferController::class, 'forTender']);
 
         Route::post('/tenders/{tender}/broadcasts', [TenderBroadcastController::class, 'store']);
