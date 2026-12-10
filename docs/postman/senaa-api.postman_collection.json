@@ -6525,6 +6525,1193 @@
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"clarifications\": [\n      {\n        \"id\": 3,\n        \"category\": \"technical\",\n        \"title\": \"توضيح متطلبات الضمان الإنشائي\",\n        \"body\": \"يجب أن يغطي الضمان مدة لا تقل عن 10 سنوات.\",\n        \"author\": {\n          \"id\": 14,\n          \"name\": \"بلدية خان يونس\"\n        },\n        \"created_at\": \"2026-12-05T10:20:00.000000Z\"\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
             }
           ]
+        },
+        {
+          "name": "List All Offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/offers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "stage",
+                  "value": "awaiting",
+                  "disabled": true,
+                  "description": "awaiting | executing | completed (omit = all)"
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "new | reviewed | shortlisted | accepted | rejected"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true,
+                  "description": "tender title / reference, or provider name"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Institution only. \"العروض\" (14.png): offers on all of the institution's tenders, newest first, 15 per page.\n\nTabs (`stage`) follow the **tender** stage: awaiting = tender open/paused · executing = awarded · completed = completed. The row badge is the **offer** `status`.\n\n`meta.counts` = { all, awaiting, executing, completed }, following search/status but not the selected tab.\n\nWithdrawn offers never appear. Listing does not change an offer's status (opening its details does)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers"
+                  ],
+                  "query": [
+                    {
+                      "key": "stage",
+                      "value": "awaiting",
+                      "disabled": true,
+                      "description": "awaiting | executing | completed (omit = all)"
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true,
+                      "description": "new | reviewed | shortlisted | accepted | rejected"
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true,
+                      "description": "tender title / reference, or provider name"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"offers\": [\n      {\n        \"id\": 11,\n        \"reference_number\": \"OFF-2026-0011\",\n        \"status\": \"new\",\n        \"total_price\": 20000,\n        \"execution_duration_days\": 86,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"tender\": {\n          \"id\": 52,\n          \"title\": \"ترميم مجلس الإدارة\",\n          \"reference_number\": \"TEN-2026-0048\",\n          \"status\": \"open\",\n          \"applicants_count\": 12\n        },\n        \"provider\": {\n          \"id\": 41,\n          \"name\": \"شركة الأفق للمقاولات\",\n          \"type\": \"contractor\"\n        }\n      },\n      {\n        \"id\": 12,\n        \"reference_number\": \"OFF-2026-0012\",\n        \"status\": \"reviewed\",\n        \"total_price\": 100000,\n        \"execution_duration_days\": 81,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"tender\": {\n          \"id\": 52,\n          \"title\": \"تمديدات كهرباء\",\n          \"reference_number\": \"TEN-2026-0050\",\n          \"status\": \"open\",\n          \"applicants_count\": 8\n        },\n        \"provider\": {\n          \"id\": 42,\n          \"name\": \"فريق كهرباء\",\n          \"type\": \"craftsman\"\n        }\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 2,\n      \"counts\": {\n        \"all\": 4,\n        \"awaiting\": 2,\n        \"executing\": 1,\n        \"completed\": 1\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tender Applicants",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/offers",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "offers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "new | reviewed | shortlisted | accepted | rejected"
+                },
+                {
+                  "key": "sort",
+                  "value": "newest",
+                  "disabled": true,
+                  "description": "newest (default) | price_asc | price_desc | duration_asc"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Institution only, own tenders. \"المتقدمون\" (15.png): header + one card per applicant, 20 per page.\n\n`provider`: type craftsman | contractor. specialization = craft name (craftsman) or main specialization (contractor). bio = craftsman bio / contractor description. photo_path for craftsmen only (null for contractors). avg_rating for craftsmen only.\n\n`meta.status_counts` = { all, new, reviewed, shortlisted, accepted, rejected } for the offer tabs. Withdrawn offers never appear. The \"للمقارنة\" checkbox is frontend state until the compare endpoint (S3-08)."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true,
+                      "description": "new | reviewed | shortlisted | accepted | rejected"
+                    },
+                    {
+                      "key": "sort",
+                      "value": "newest",
+                      "disabled": true,
+                      "description": "newest (default) | price_asc | price_desc | duration_asc"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\",\n      \"applicants_count\": 12,\n      \"estimated_budget\": 150000,\n      \"execution_duration_days\": 102,\n      \"offers_deadline\": \"2026-12-15T12:00:00.000000Z\"\n    },\n    \"offers\": [\n      {\n        \"id\": 11,\n        \"reference_number\": \"OFF-2026-0011\",\n        \"status\": \"new\",\n        \"total_price\": 1980,\n        \"execution_duration_days\": 60,\n        \"submitted_at\": \"2026-12-04T09:00:00.000000Z\",\n        \"provider\": {\n          \"id\": 41,\n          \"name\": \"أحمد خالد\",\n          \"type\": \"craftsman\",\n          \"specialization\": \"سباكة\",\n          \"years_experience\": 8,\n          \"location\": \"خانيونس، المواصي\",\n          \"bio\": \"أقدم خدمات الترميم وصيانة الأثاث الخشبي بجودة عالية واهتمام بالتفاصيل\",\n          \"photo_path\": \"craftsmen/photos/3f2a.jpg\",\n          \"is_verified\": true,\n          \"avg_rating\": 4.6\n        }\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 12,\n      \"status_counts\": {\n        \"all\": 12,\n        \"new\": 7,\n        \"reviewed\": 3,\n        \"shortlisted\": 2,\n        \"accepted\": 0,\n        \"rejected\": 0\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Offer Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108"
+              ]
+            },
+            "description": "Institution only, offers on own tenders. One call for the whole page (16, 18, 19.png): summary, technical items (numbered), price items (total = sum), documents, provider card, internal note.\n\n**First opening of a `new` offer turns it `reviewed`** (fills reviewed_at). Other statuses are untouched.\n\n`can_decide` = the accept/reject/shortlist bar is usable. After acceptance, `project_id` points at the new project. provider.reviews_count / avg_rating are craftsmen-only (null for contractors).\n\nWithdrawn → 404. Another institution → 403."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 108,\n    \"reference_number\": \"OFF-2026-0108\",\n    \"status\": \"reviewed\",\n    \"submitted_at\": \"2026-12-02T10:42:00.000000Z\",\n    \"reviewed_at\": \"2026-12-05T09:00:00.000000Z\",\n    \"decided_at\": null,\n    \"rejection_reason\": null,\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\"\n    },\n    \"cover_message\": \"يسعدنا تقديم عرضنا لتنفيذ المشروع وفق أعلى معايير الجودة والسلامة.\",\n    \"total_price\": 124500,\n    \"execution_duration_days\": 96,\n    \"validity_days\": 90,\n    \"start_within_days\": 7,\n    \"team_size\": 18,\n    \"warranty_months\": 24,\n    \"strengths\": [\n      \"مدة تنفيذ أقصر من المطلوب\",\n      \"فريق عمل ذو خبرة موثّقة\",\n      \"خطة سلامة متكاملة\",\n      \"ضمان ممتد لمدة 24 شهراً\"\n    ],\n    \"technical_items\": [\n      {\n        \"number\": 1,\n        \"title\": \"خطة التنفيذ وإدارة الموقع\",\n        \"description\": \"تقسيم العمل إلى مراحل أسبوعية مع مشرف موقع دائم.\"\n      },\n      {\n        \"number\": 2,\n        \"title\": \"إدارة الجودة والسلامة\",\n        \"description\": \"فحوصات أسبوعية ومعدات سلامة لكل العمال.\"\n      }\n    ],\n    \"price_items\": [\n      {\n        \"description\": \"الأعمال التحضيرية وتجهيز الموقع\",\n        \"amount\": 12500\n      },\n      {\n        \"description\": \"الأعمال الإنشائية والمدنية\",\n        \"amount\": 58400\n      },\n      {\n        \"description\": \"الأعمال الكهربائية والميكانيكية\",\n        \"amount\": 31600\n      },\n      {\n        \"description\": \"أعمال التشطيبات\",\n        \"amount\": 22000\n      }\n    ],\n    \"attachments\": [\n      {\n        \"id\": 9,\n        \"name\": \"خطة التنفيذ.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"url\": \"https://…/storage/uploads/plan.pdf\",\n        \"created_at\": \"2026-12-02T10:40:00.000000Z\"\n      }\n    ],\n    \"attachments_count\": 1,\n    \"provider\": {\n      \"id\": 41,\n      \"name\": \"شركة البنيان للمقاولات\",\n      \"type\": \"contractor\",\n      \"specialization\": \"مقاولات عامة - فئة أ\",\n      \"years_experience\": 12,\n      \"location\": \"غزة، الرمال\",\n      \"bio\": \"شركة مقاولات عامة منذ 2012.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": null,\n      \"reviews_count\": null,\n      \"completed_projects_count\": 17\n    },\n    \"internal_note\": null,\n    \"project_id\": null,\n    \"can_decide\": true\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "404 Withdrawn",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"العرض غير موجود.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Offer Internal Note",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"internal_note\": \"سعر منافس — نراجع مدة الضمان\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/note",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "note"
+              ]
+            },
+            "description": "Institution only. \"ملاحظة داخلية\" — max 1000; send \"\" or null to clear. **Never visible to the provider**; it appears only in GET /institution/offers/{id}."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"internal_note\": \"سعر منافس — نراجع مدة الضمان\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/note",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "note"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"internal_note\": \"سعر منافس — نراجع مدة الضمان\"\n  },\n  \"message\": \"تم حفظ الملاحظة.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Shortlist Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/shortlist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "shortlist"
+              ]
+            },
+            "description": "Institution only. new/reviewed → shortlisted. Internal — the provider is not notified. Tender must be open/paused. Already shortlisted / decided → 409."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/shortlist",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "shortlist"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 108,\n    \"reference_number\": \"OFF-2026-0108\",\n    \"status\": \"shortlisted\",\n    \"submitted_at\": \"2026-12-02T10:42:00.000000Z\",\n    \"reviewed_at\": \"2026-12-05T09:00:00.000000Z\",\n    \"decided_at\": null,\n    \"rejection_reason\": null,\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\"\n    },\n    \"cover_message\": \"يسعدنا تقديم عرضنا لتنفيذ المشروع وفق أعلى معايير الجودة والسلامة.\",\n    \"total_price\": 124500,\n    \"execution_duration_days\": 96,\n    \"validity_days\": 90,\n    \"start_within_days\": 7,\n    \"team_size\": 18,\n    \"warranty_months\": 24,\n    \"strengths\": [\n      \"مدة تنفيذ أقصر من المطلوب\",\n      \"فريق عمل ذو خبرة موثّقة\",\n      \"خطة سلامة متكاملة\",\n      \"ضمان ممتد لمدة 24 شهراً\"\n    ],\n    \"technical_items\": [\n      {\n        \"number\": 1,\n        \"title\": \"خطة التنفيذ وإدارة الموقع\",\n        \"description\": \"تقسيم العمل إلى مراحل أسبوعية مع مشرف موقع دائم.\"\n      },\n      {\n        \"number\": 2,\n        \"title\": \"إدارة الجودة والسلامة\",\n        \"description\": \"فحوصات أسبوعية ومعدات سلامة لكل العمال.\"\n      }\n    ],\n    \"price_items\": [\n      {\n        \"description\": \"الأعمال التحضيرية وتجهيز الموقع\",\n        \"amount\": 12500\n      },\n      {\n        \"description\": \"الأعمال الإنشائية والمدنية\",\n        \"amount\": 58400\n      },\n      {\n        \"description\": \"الأعمال الكهربائية والميكانيكية\",\n        \"amount\": 31600\n      },\n      {\n        \"description\": \"أعمال التشطيبات\",\n        \"amount\": 22000\n      }\n    ],\n    \"attachments\": [\n      {\n        \"id\": 9,\n        \"name\": \"خطة التنفيذ.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"url\": \"https://…/storage/uploads/plan.pdf\",\n        \"created_at\": \"2026-12-02T10:40:00.000000Z\"\n      }\n    ],\n    \"attachments_count\": 1,\n    \"provider\": {\n      \"id\": 41,\n      \"name\": \"شركة البنيان للمقاولات\",\n      \"type\": \"contractor\",\n      \"specialization\": \"مقاولات عامة - فئة أ\",\n      \"years_experience\": 12,\n      \"location\": \"غزة، الرمال\",\n      \"bio\": \"شركة مقاولات عامة منذ 2012.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": null,\n      \"reviews_count\": null,\n      \"completed_projects_count\": 17\n    },\n    \"internal_note\": null,\n    \"project_id\": null,\n    \"can_decide\": true\n  },\n  \"message\": \"تمت إضافة العرض إلى القائمة المختصرة.\"\n}"
+            },
+            {
+              "name": "409 Already shortlisted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/shortlist",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "shortlist"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"هذا العرض في القائمة المختصرة أو لم يعد قابلاً للتعديل.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove Offer From Shortlist",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/shortlist",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "shortlist"
+              ]
+            },
+            "description": "Institution only. shortlisted → reviewed."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/shortlist",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "shortlist"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 108,\n    \"reference_number\": \"OFF-2026-0108\",\n    \"status\": \"reviewed\",\n    \"submitted_at\": \"2026-12-02T10:42:00.000000Z\",\n    \"reviewed_at\": \"2026-12-05T09:00:00.000000Z\",\n    \"decided_at\": null,\n    \"rejection_reason\": null,\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\"\n    },\n    \"cover_message\": \"يسعدنا تقديم عرضنا لتنفيذ المشروع وفق أعلى معايير الجودة والسلامة.\",\n    \"total_price\": 124500,\n    \"execution_duration_days\": 96,\n    \"validity_days\": 90,\n    \"start_within_days\": 7,\n    \"team_size\": 18,\n    \"warranty_months\": 24,\n    \"strengths\": [\n      \"مدة تنفيذ أقصر من المطلوب\",\n      \"فريق عمل ذو خبرة موثّقة\",\n      \"خطة سلامة متكاملة\",\n      \"ضمان ممتد لمدة 24 شهراً\"\n    ],\n    \"technical_items\": [\n      {\n        \"number\": 1,\n        \"title\": \"خطة التنفيذ وإدارة الموقع\",\n        \"description\": \"تقسيم العمل إلى مراحل أسبوعية مع مشرف موقع دائم.\"\n      },\n      {\n        \"number\": 2,\n        \"title\": \"إدارة الجودة والسلامة\",\n        \"description\": \"فحوصات أسبوعية ومعدات سلامة لكل العمال.\"\n      }\n    ],\n    \"price_items\": [\n      {\n        \"description\": \"الأعمال التحضيرية وتجهيز الموقع\",\n        \"amount\": 12500\n      },\n      {\n        \"description\": \"الأعمال الإنشائية والمدنية\",\n        \"amount\": 58400\n      },\n      {\n        \"description\": \"الأعمال الكهربائية والميكانيكية\",\n        \"amount\": 31600\n      },\n      {\n        \"description\": \"أعمال التشطيبات\",\n        \"amount\": 22000\n      }\n    ],\n    \"attachments\": [\n      {\n        \"id\": 9,\n        \"name\": \"خطة التنفيذ.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"url\": \"https://…/storage/uploads/plan.pdf\",\n        \"created_at\": \"2026-12-02T10:40:00.000000Z\"\n      }\n    ],\n    \"attachments_count\": 1,\n    \"provider\": {\n      \"id\": 41,\n      \"name\": \"شركة البنيان للمقاولات\",\n      \"type\": \"contractor\",\n      \"specialization\": \"مقاولات عامة - فئة أ\",\n      \"years_experience\": 12,\n      \"location\": \"غزة، الرمال\",\n      \"bio\": \"شركة مقاولات عامة منذ 2012.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": null,\n      \"reviews_count\": null,\n      \"completed_projects_count\": 17\n    },\n    \"internal_note\": null,\n    \"project_id\": null,\n    \"can_decide\": true\n  },\n  \"message\": \"تمت إزالة العرض من القائمة المختصرة.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"مدة التنفيذ أطول من المطلوب\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/reject",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "reject"
+              ]
+            },
+            "description": "Institution only. \"استبعاد العرض\". `reason` required, max 500 — **sent to the provider** in a notification. Offer must be new/reviewed/shortlisted, tender open/paused, else 409."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"مدة التنفيذ أطول من المطلوب\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/reject",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "reject"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 108,\n    \"reference_number\": \"OFF-2026-0108\",\n    \"status\": \"rejected\",\n    \"submitted_at\": \"2026-12-02T10:42:00.000000Z\",\n    \"reviewed_at\": \"2026-12-05T09:00:00.000000Z\",\n    \"decided_at\": \"2026-12-09T11:00:00.000000Z\",\n    \"rejection_reason\": \"مدة التنفيذ أطول من المطلوب\",\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"open\"\n    },\n    \"cover_message\": \"يسعدنا تقديم عرضنا لتنفيذ المشروع وفق أعلى معايير الجودة والسلامة.\",\n    \"total_price\": 124500,\n    \"execution_duration_days\": 96,\n    \"validity_days\": 90,\n    \"start_within_days\": 7,\n    \"team_size\": 18,\n    \"warranty_months\": 24,\n    \"strengths\": [\n      \"مدة تنفيذ أقصر من المطلوب\",\n      \"فريق عمل ذو خبرة موثّقة\",\n      \"خطة سلامة متكاملة\",\n      \"ضمان ممتد لمدة 24 شهراً\"\n    ],\n    \"technical_items\": [\n      {\n        \"number\": 1,\n        \"title\": \"خطة التنفيذ وإدارة الموقع\",\n        \"description\": \"تقسيم العمل إلى مراحل أسبوعية مع مشرف موقع دائم.\"\n      },\n      {\n        \"number\": 2,\n        \"title\": \"إدارة الجودة والسلامة\",\n        \"description\": \"فحوصات أسبوعية ومعدات سلامة لكل العمال.\"\n      }\n    ],\n    \"price_items\": [\n      {\n        \"description\": \"الأعمال التحضيرية وتجهيز الموقع\",\n        \"amount\": 12500\n      },\n      {\n        \"description\": \"الأعمال الإنشائية والمدنية\",\n        \"amount\": 58400\n      },\n      {\n        \"description\": \"الأعمال الكهربائية والميكانيكية\",\n        \"amount\": 31600\n      },\n      {\n        \"description\": \"أعمال التشطيبات\",\n        \"amount\": 22000\n      }\n    ],\n    \"attachments\": [\n      {\n        \"id\": 9,\n        \"name\": \"خطة التنفيذ.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"url\": \"https://…/storage/uploads/plan.pdf\",\n        \"created_at\": \"2026-12-02T10:40:00.000000Z\"\n      }\n    ],\n    \"attachments_count\": 1,\n    \"provider\": {\n      \"id\": 41,\n      \"name\": \"شركة البنيان للمقاولات\",\n      \"type\": \"contractor\",\n      \"specialization\": \"مقاولات عامة - فئة أ\",\n      \"years_experience\": 12,\n      \"location\": \"غزة، الرمال\",\n      \"bio\": \"شركة مقاولات عامة منذ 2012.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": null,\n      \"reviews_count\": null,\n      \"completed_projects_count\": 17\n    },\n    \"internal_note\": null,\n    \"project_id\": null,\n    \"can_decide\": false\n  },\n  \"message\": \"تم استبعاد العرض.\"\n}"
+            },
+            {
+              "name": "409 Tender awarded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"مدة التنفيذ أطول من المطلوب\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/reject",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "reject"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن اتخاذ قرار على العروض بعد ترسية المناقصة أو إغلاقها.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Accept Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirm\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/accept",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "accept"
+              ]
+            },
+            "description": "Institution only. **Final — no undo. Show a confirmation dialog, then send confirm=true.**\n\nIn one transaction: offer → accepted · tender → awarded · every other open offer → rejected (\"تمت ترسية المناقصة على عرض آخر\") · a project is created (status pending, PRJ-…, value and duration from the offer). Winner and other applicants are notified.\n\nAllowed before the deadline and on paused tenders. Response has `project_id` — navigate to the project page. Second acceptance on the same tender → 409."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/accept",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "accept"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 108,\n    \"reference_number\": \"OFF-2026-0108\",\n    \"status\": \"accepted\",\n    \"submitted_at\": \"2026-12-02T10:42:00.000000Z\",\n    \"reviewed_at\": \"2026-12-05T09:00:00.000000Z\",\n    \"decided_at\": \"2026-12-09T11:00:00.000000Z\",\n    \"rejection_reason\": null,\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\",\n      \"status\": \"awarded\"\n    },\n    \"cover_message\": \"يسعدنا تقديم عرضنا لتنفيذ المشروع وفق أعلى معايير الجودة والسلامة.\",\n    \"total_price\": 124500,\n    \"execution_duration_days\": 96,\n    \"validity_days\": 90,\n    \"start_within_days\": 7,\n    \"team_size\": 18,\n    \"warranty_months\": 24,\n    \"strengths\": [\n      \"مدة تنفيذ أقصر من المطلوب\",\n      \"فريق عمل ذو خبرة موثّقة\",\n      \"خطة سلامة متكاملة\",\n      \"ضمان ممتد لمدة 24 شهراً\"\n    ],\n    \"technical_items\": [\n      {\n        \"number\": 1,\n        \"title\": \"خطة التنفيذ وإدارة الموقع\",\n        \"description\": \"تقسيم العمل إلى مراحل أسبوعية مع مشرف موقع دائم.\"\n      },\n      {\n        \"number\": 2,\n        \"title\": \"إدارة الجودة والسلامة\",\n        \"description\": \"فحوصات أسبوعية ومعدات سلامة لكل العمال.\"\n      }\n    ],\n    \"price_items\": [\n      {\n        \"description\": \"الأعمال التحضيرية وتجهيز الموقع\",\n        \"amount\": 12500\n      },\n      {\n        \"description\": \"الأعمال الإنشائية والمدنية\",\n        \"amount\": 58400\n      },\n      {\n        \"description\": \"الأعمال الكهربائية والميكانيكية\",\n        \"amount\": 31600\n      },\n      {\n        \"description\": \"أعمال التشطيبات\",\n        \"amount\": 22000\n      }\n    ],\n    \"attachments\": [\n      {\n        \"id\": 9,\n        \"name\": \"خطة التنفيذ.pdf\",\n        \"mime_type\": \"application/pdf\",\n        \"size_bytes\": 482113,\n        \"url\": \"https://…/storage/uploads/plan.pdf\",\n        \"created_at\": \"2026-12-02T10:40:00.000000Z\"\n      }\n    ],\n    \"attachments_count\": 1,\n    \"provider\": {\n      \"id\": 41,\n      \"name\": \"شركة البنيان للمقاولات\",\n      \"type\": \"contractor\",\n      \"specialization\": \"مقاولات عامة - فئة أ\",\n      \"years_experience\": 12,\n      \"location\": \"غزة، الرمال\",\n      \"bio\": \"شركة مقاولات عامة منذ 2012.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": null,\n      \"reviews_count\": null,\n      \"completed_projects_count\": 17\n    },\n    \"internal_note\": null,\n    \"project_id\": 7,\n    \"can_decide\": false\n  },\n  \"message\": \"تم قبول العرض وترسية المناقصة. تم إنشاء المشروع.\"\n}"
+            },
+            {
+              "name": "422 Not confirmed",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/accept",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "accept"
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"يجب تأكيد قبول العرض. القبول نهائي ولا يمكن التراجع عنه.\",\n  \"errors\": {\n    \"confirm\": [\n      \"يجب تأكيد قبول العرض. القبول نهائي ولا يمكن التراجع عنه.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "409 Already awarded",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"confirm\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/accept",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "accept"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن اتخاذ قرار على العروض بعد ترسية المناقصة أو إغلاقها.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Request Offer Clarification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subject\": \"تفصيل بند الأعمال الكهربائية\",\n  \"body\": \"يرجى توضيح مكونات بند الأعمال الكهربائية وكمياتها.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/institution/offers/108/clarification-request",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "offers",
+                "108",
+                "clarification-request"
+              ]
+            },
+            "description": "Institution only. \"طلب توضيح\" (19.png). subject max 150, body max 2000. Creates a **formal outgoing letter** (type clarification_request, COR-…) tied to the offer — it will appear under \"المراسلات › الصادر\" when correspondence screens land (S3-16) — and notifies the provider. The offer status does not change."
+          },
+          "response": [
+            {
+              "name": "201 Sent",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"subject\": \"تفصيل بند الأعمال الكهربائية\",\n  \"body\": \"يرجى توضيح مكونات بند الأعمال الكهربائية وكمياتها.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/institution/offers/108/clarification-request",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "offers",
+                    "108",
+                    "clarification-request"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"reference_number\": \"COR-2026-0003\",\n    \"type\": \"clarification_request\",\n    \"subject\": \"تفصيل بند الأعمال الكهربائية\",\n    \"body\": \"يرجى توضيح مكونات بند الأعمال الكهربائية وكمياتها.\",\n    \"status\": \"new\",\n    \"offer_id\": 108,\n    \"created_at\": \"2026-12-09T11:05:00.000000Z\"\n  },\n  \"message\": \"تم إرسال طلب التوضيح.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Compare Offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "offers",
+                "compare"
+              ],
+              "query": [
+                {
+                  "key": "ids[]",
+                  "value": "108"
+                },
+                {
+                  "key": "ids[]",
+                  "value": "112"
+                },
+                {
+                  "key": "ids[]",
+                  "value": "115"
+                }
+              ]
+            },
+            "description": "Institution only, own tenders. \"مقارنة العروض\" (17.png). Send 2–3 distinct offer ids from **this** tender (none withdrawn), else 422. Columns come back in the order of ids[] — put the current offer first.\n\n`badges`: lowest_price (\"الأقل سعراً\"), fastest (\"الأسرع\"); ties share the badge.\n\n`rating_percent` = provider star rating (1–5) as a percentage — the \"التقييم الفني\" row. **null = no rating yet** (show \"—\", not 0%). Contractors are always null until contractor ratings exist (contractor sprint).\n\nRead-only: no offer status changes."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers",
+                    "compare"
+                  ],
+                  "query": [
+                    {
+                      "key": "ids[]",
+                      "value": "108"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "112"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "115"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\"\n    },\n    \"offers\": [\n      {\n        \"id\": 108,\n        \"reference_number\": \"OFF-2026-0108\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 48,\n          \"name\": \"أحمد خالد\",\n          \"type\": \"craftsman\"\n        },\n        \"total_price\": 124500,\n        \"execution_duration_days\": 96,\n        \"rating_percent\": 86,\n        \"avg_rating\": 4.3,\n        \"reviews_count\": 20,\n        \"years_experience\": 12,\n        \"warranty_months\": 24,\n        \"badges\": []\n      },\n      {\n        \"id\": 112,\n        \"reference_number\": \"OFF-2026-0112\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 52,\n          \"name\": \"سامر الحداد\",\n          \"type\": \"craftsman\"\n        },\n        \"total_price\": 118750,\n        \"execution_duration_days\": 104,\n        \"rating_percent\": 84,\n        \"avg_rating\": 4.2,\n        \"reviews_count\": 9,\n        \"years_experience\": 9,\n        \"warranty_months\": 18,\n        \"badges\": [\n          \"lowest_price\"\n        ]\n      },\n      {\n        \"id\": 115,\n        \"reference_number\": \"OFF-2026-0115\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 55,\n          \"name\": \"شركة النخبة للإنشاءات\",\n          \"type\": \"contractor\"\n        },\n        \"total_price\": 131200,\n        \"execution_duration_days\": 92,\n        \"rating_percent\": null,\n        \"avg_rating\": null,\n        \"reviews_count\": null,\n        \"years_experience\": 14,\n        \"warranty_months\": 24,\n        \"badges\": [\n          \"fastest\"\n        ]\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "422 Other tender",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers",
+                    "compare"
+                  ],
+                  "query": [
+                    {
+                      "key": "ids[]",
+                      "value": "108"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "112"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "115"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\",\n  \"errors\": {\n    \"ids\": [\n      \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\"\n    ]\n  }\n}"
+            }
+          ]
         }
       ]
     },
