@@ -7560,6 +7560,158 @@
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"reference_number\": \"COR-2026-0003\",\n    \"type\": \"clarification_request\",\n    \"subject\": \"تفصيل بند الأعمال الكهربائية\",\n    \"body\": \"يرجى توضيح مكونات بند الأعمال الكهربائية وكمياتها.\",\n    \"status\": \"new\",\n    \"offer_id\": 108,\n    \"created_at\": \"2026-12-09T11:05:00.000000Z\"\n  },\n  \"message\": \"تم إرسال طلب التوضيح.\"\n}"
             }
           ]
+        },
+        {
+          "name": "Compare Offers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "tenders",
+                "52",
+                "offers",
+                "compare"
+              ],
+              "query": [
+                {
+                  "key": "ids[]",
+                  "value": "108"
+                },
+                {
+                  "key": "ids[]",
+                  "value": "112"
+                },
+                {
+                  "key": "ids[]",
+                  "value": "115"
+                }
+              ]
+            },
+            "description": "Institution only, own tenders. \"مقارنة العروض\" (17.png). Send 2–3 distinct offer ids from **this** tender (none withdrawn), else 422. Columns come back in the order of ids[] — put the current offer first.\n\n`badges`: lowest_price (\"الأقل سعراً\"), fastest (\"الأسرع\"); ties share the badge.\n\n`rating_percent` = provider star rating (1–5) as a percentage — the \"التقييم الفني\" row. **null = no rating yet** (show \"—\", not 0%). Contractors are always null until contractor ratings exist (contractor sprint).\n\nRead-only: no offer status changes."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers",
+                    "compare"
+                  ],
+                  "query": [
+                    {
+                      "key": "ids[]",
+                      "value": "108"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "112"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "115"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة في خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\"\n    },\n    \"offers\": [\n      {\n        \"id\": 108,\n        \"reference_number\": \"OFF-2026-0108\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 48,\n          \"name\": \"أحمد خالد\",\n          \"type\": \"craftsman\"\n        },\n        \"total_price\": 124500,\n        \"execution_duration_days\": 96,\n        \"rating_percent\": 86,\n        \"avg_rating\": 4.3,\n        \"reviews_count\": 20,\n        \"years_experience\": 12,\n        \"warranty_months\": 24,\n        \"badges\": []\n      },\n      {\n        \"id\": 112,\n        \"reference_number\": \"OFF-2026-0112\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 52,\n          \"name\": \"سامر الحداد\",\n          \"type\": \"craftsman\"\n        },\n        \"total_price\": 118750,\n        \"execution_duration_days\": 104,\n        \"rating_percent\": 84,\n        \"avg_rating\": 4.2,\n        \"reviews_count\": 9,\n        \"years_experience\": 9,\n        \"warranty_months\": 18,\n        \"badges\": [\n          \"lowest_price\"\n        ]\n      },\n      {\n        \"id\": 115,\n        \"reference_number\": \"OFF-2026-0115\",\n        \"status\": \"reviewed\",\n        \"provider\": {\n          \"id\": 55,\n          \"name\": \"شركة النخبة للإنشاءات\",\n          \"type\": \"contractor\"\n        },\n        \"total_price\": 131200,\n        \"execution_duration_days\": 92,\n        \"rating_percent\": null,\n        \"avg_rating\": null,\n        \"reviews_count\": null,\n        \"years_experience\": 14,\n        \"warranty_months\": 24,\n        \"badges\": [\n          \"fastest\"\n        ]\n      }\n    ]\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "422 Other tender",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/tenders/52/offers/compare?ids[]=108&ids[]=112&ids[]=115",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "tenders",
+                    "52",
+                    "offers",
+                    "compare"
+                  ],
+                  "query": [
+                    {
+                      "key": "ids[]",
+                      "value": "108"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "112"
+                    },
+                    {
+                      "key": "ids[]",
+                      "value": "115"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\",\n  \"errors\": {\n    \"ids\": [\n      \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\"\n    ]\n  }\n}"
+            }
+          ]
         }
       ]
     },

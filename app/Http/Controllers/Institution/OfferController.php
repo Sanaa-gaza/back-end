@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Institution;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Institution\CompareOffersRequest;
 use App\Http\Requests\Institution\ListOffersRequest;
 use App\Http\Requests\Institution\ListTenderOffersRequest;
 use App\Http\Resources\ApplicantCardResource;
@@ -82,6 +83,64 @@ class OfferController extends Controller
                 'total' => $paginator->total(),
                 'counts' => $counts,
             ],
+        ]);
+    }
+
+    /**
+     * "مقارنة العروض" (17.png). Columns keep the order of ids[], so the frontend
+     * can put the current offer first. Read-only: no status changes.
+     */
+    public function compare(CompareOffersRequest $request, Tender $tender): JsonResponse
+    {
+        Gate::authorize('view', $tender);
+
+        $ids = array_map('intval', $request->validated('ids'));
+        $offers = $tender->offers()
+            ->whereIn('id', $ids)
+            ->with(['provider' => fn ($q) => $q->with(ProviderSummaryResource::RELATIONS)])
+            ->get()
+            ->sortBy(fn (Offer $offer) => array_search($offer->id, $ids, true))
+            ->values();
+
+        // Ties share the badge.
+        $lowestPrice = $offers->min(fn (Offer $o) => (float) $o->total_price);
+        $shortest = $offers->min('execution_duration_days');
+
+        $columns = $offers->map(function (Offer $offer) use ($lowestPrice, $shortest) {
+            $provider = $offer->provider;
+            $craftsman = $provider->role === 'craftsman' ? $provider->craftsman : null;
+            $profile = $craftsman ?? ($provider->role === 'contractor' ? $provider->contractor : null);
+
+            return [
+                'id' => $offer->id,
+                'reference_number' => $offer->reference_number,
+                'status' => $offer->status,
+                'provider' => [
+                    'id' => $provider->id,
+                    'name' => $provider->full_name,
+                    'type' => $provider->role,
+                ],
+                'total_price' => (float) $offer->total_price,
+                'execution_duration_days' => $offer->execution_duration_days,
+                'rating_percent' => ProviderSummaryResource::ratingPercent($provider),
+                'avg_rating' => $craftsman && $craftsman->reviews_count ? (float) $craftsman->avg_rating : null,
+                'reviews_count' => $craftsman ? (int) $craftsman->reviews_count : null,
+                'years_experience' => $profile?->years_experience,
+                'warranty_months' => $offer->warranty_months,
+                'badges' => array_values(array_filter([
+                    (float) $offer->total_price === $lowestPrice ? 'lowest_price' : null,
+                    $offer->execution_duration_days === $shortest ? 'fastest' : null,
+                ])),
+            ];
+        });
+
+        return $this->success([
+            'tender' => [
+                'id' => $tender->id,
+                'title' => $tender->title,
+                'reference_number' => $tender->reference_number,
+            ],
+            'offers' => $columns,
         ]);
     }
 

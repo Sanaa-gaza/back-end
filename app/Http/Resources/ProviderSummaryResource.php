@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,6 +14,22 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ProviderSummaryResource extends JsonResource
 {
     public const RELATIONS = ['craftsman.craft', 'contractor', 'governorate', 'area'];
+
+    /**
+     * Star rating (1–5) shown as a percentage — "التقييم الفني" in 17.png.
+     * Null when the provider has no reviews yet (not 0%). Contractors have no
+     * rating system until their own sprint, so they get null for now.
+     */
+    public static function ratingPercent(User $provider): ?int
+    {
+        $craftsman = $provider->role === 'craftsman' ? $provider->craftsman : null;
+
+        if (! $craftsman || (int) $craftsman->reviews_count === 0 || $craftsman->avg_rating === null) {
+            return null;
+        }
+
+        return (int) round(((float) $craftsman->avg_rating / 5) * 100);
+    }
 
     public function toArray(Request $request): array
     {

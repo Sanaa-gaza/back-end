@@ -114,6 +114,7 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
         Route::post('/offers/{offer}/accept', [OfferReviewController::class, 'accept']);
         Route::post('/offers/{offer}/clarification-request', [OfferReviewController::class, 'requestClarification']);
         Route::get('/tenders/{tender}/offers', [OfferController::class, 'forTender']);
+        Route::get('/tenders/{tender}/offers/compare', [OfferController::class, 'compare']);
 
         Route::post('/tenders/{tender}/broadcasts', [TenderBroadcastController::class, 'store']);
         Route::get('/tenders/{tender}/clarifications', [TenderClarificationController::class, 'index']);
