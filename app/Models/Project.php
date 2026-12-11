@@ -6,6 +6,8 @@ use App\Models\Concerns\HasReferenceNumber;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Project extends Model
@@ -66,5 +68,67 @@ class Project extends Model
     public function activities(): MorphMany
     {
         return $this->morphMany(ActivityLog::class, 'subject');
+    }
+
+    public function checklistItems(): HasMany
+    {
+        return $this->hasMany(ProjectChecklistItem::class);
+    }
+
+    public function startRequests(): HasMany
+    {
+        return $this->hasMany(ProjectStartRequest::class);
+    }
+
+    /** The provider may resubmit after "طلب استكمال"; the newest one is the live request. */
+    public function startRequest(): HasOne
+    {
+        return $this->hasOne(ProjectStartRequest::class)->latestOfMany();
+    }
+
+    public function teamMembers(): HasMany
+    {
+        return $this->hasMany(ProjectTeamMember::class);
+    }
+
+    public function planPhases(): HasMany
+    {
+        return $this->hasMany(ProjectPlanPhase::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(ProjectTask::class);
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProjectPhoto::class);
+    }
+
+    public function updates(): HasMany
+    {
+        return $this->hasMany(ProjectUpdate::class);
+    }
+
+    public function updateRequests(): HasMany
+    {
+        return $this->hasMany(ProjectUpdateRequest::class);
+    }
+
+    public function handovers(): HasMany
+    {
+        return $this->hasMany(ProjectHandover::class);
+    }
+
+    /** Sent back handovers are resubmitted; the newest one is the live handover. */
+    public function handover(): HasOne
+    {
+        return $this->hasOne(ProjectHandover::class)->latestOfMany();
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(ProjectReview::class);
     }
 }

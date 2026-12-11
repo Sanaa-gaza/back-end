@@ -262,12 +262,12 @@
 
 يُنشأ المشروع تلقائياً عند قبول عرض (S3-07).
 
-**الـ stepper — 5 مراحل** (كما بناها الفرونت). الـ Resource يُرجع `stages[]` بـ `{ key, done, date }` و `current_stage`:
+**الـ stepper — 4 مراحل** (كما في التصاميم 21 و27). المشروع يُنشأ لحظة قبول العرض، فلا توجد مرحلة «تم إنشاء المشروع» مستقلة.
+الـ Resource يُرجع `stages[]` بـ `{ key, done, date }` و `current_stage` (أول مرحلة غير منجزة، و `delivered` عند الاكتمال):
 
 | `key` | النص | تُعتبر منجزة عند | تاريخها من |
 |---|---|---|---|
-| `created` | تم إنشاء المشروع | دائماً — **مشتقة من المناقصة** | `tenders.published_at` |
-| `accepted` | قبول العرض | دائماً (المشروع لا يوجد بدونها) | `offers.decided_at` |
+| `accepted` | قبول العروض | دائماً (المشروع لا يوجد بدونها) | `offers.decided_at` |
 | `started` | بدء التنفيذ | اعتماد طلب البدء | `projects.started_at` |
 | `executing` | قيد التنفيذ | قدّم المزوّد طلب التسليم | `project_handovers.submitted_at` |
 | `delivered` | تسليم المشروع | اعتماد الاستلام النهائي | `projects.completed_at` |

@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+/** "فريق التنفيذ" in the start request (S3-11). */
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('project_team_members', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('project_id')->constrained('projects')->cascadeOnDelete();
+            $table->string('name', 100);
+            $table->string('specialty', 100)->nullable();
+            $table->unsignedTinyInteger('experience_years')->nullable();
+            $table->boolean('is_verified')->default(false);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('project_team_members');
+    }
+};

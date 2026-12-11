@@ -10,6 +10,7 @@ use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\CraftsmanController;
 use App\Http\Controllers\Institution\OfferController;
 use App\Http\Controllers\Institution\OfferReviewController;
+use App\Http\Controllers\Institution\ProjectController;
 use App\Http\Controllers\Institution\SubscriptionController;
 use App\Http\Controllers\Institution\TenderActivityController;
 use App\Http\Controllers\Institution\TenderAttachmentController;
@@ -122,4 +123,8 @@ Route::middleware(['auth:sanctum', 'verified.email', 'active.account', 'role:ins
 
         Route::post('/tenders/{tender}/attachments', [TenderAttachmentController::class, 'store']);
         Route::delete('/tenders/{tender}/attachments/{attachment}', [TenderAttachmentController::class, 'destroy']);
+
+        Route::get('/projects', [ProjectController::class, 'index']);
+        Route::get('/projects/{project}', [ProjectController::class, 'show']);
+        Route::put('/projects/{project}/checklist/{item}', [ProjectController::class, 'updateChecklist']);
     });

@@ -7712,6 +7712,404 @@
               "body": "{\n  \"success\": false,\n  \"message\": \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\",\n  \"errors\": {\n    \"ids\": [\n      \"كل العروض المختارة يجب أن تكون من هذه المناقصة.\"\n    ]\n  }\n}"
             }
           ]
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/projects?status=executing&search=&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "executing"
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "Institution only. \"المشاريع الجارية\" (20.png).\n\n`status` (tab, optional): `executing` (includes `delivery`) | `pending` | `completed`. Omit for \"الكل\". `search` matches title or reference number. 15 per page.\n\n`meta.counts` = tab badges; they follow the search but ignore the selected tab.\n\nCard: `progress_percent` is computed from tasks (done / total), 0 when there are no tasks. `expected_end_date` is null until the start is approved — compute the remaining time from it on the frontend. `needs_review: true` → show \"مراجعة\" instead of \"فتح\" (a start request or handover is waiting for the institution). `status: \"delivery\"` → \"مراجعة الاستلام\" badge."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects?status=executing&search=&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "executing"
+                    },
+                    {
+                      "key": "search",
+                      "value": ""
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"projects\": [\n      {\n        \"id\": 15,\n        \"reference_number\": \"PRJ-2026-0015\",\n        \"title\": \"دهان وتشطيب الطابق الثاني\",\n        \"status\": \"executing\",\n        \"provider\": {\n          \"id\": 41,\n          \"name\": \"شركة الدهان الذهبية\",\n          \"type\": \"contractor\"\n        },\n        \"contract_value\": 11200,\n        \"progress_percent\": 75,\n        \"tasks\": {\n          \"done\": 3,\n          \"total\": 4\n        },\n        \"started_at\": \"2026-11-20T08:00:00.000000Z\",\n        \"expected_end_date\": \"2027-03-01\",\n        \"completed_at\": null,\n        \"needs_review\": false\n      },\n      {\n        \"id\": 14,\n        \"reference_number\": \"PRJ-2026-0014\",\n        \"title\": \"ترميم مدرسة خان يونس\",\n        \"status\": \"delivery\",\n        \"provider\": {\n          \"id\": 38,\n          \"name\": \"أحمد خالد\",\n          \"type\": \"craftsman\"\n        },\n        \"contract_value\": 124500,\n        \"progress_percent\": 100,\n        \"tasks\": {\n          \"done\": 6,\n          \"total\": 6\n        },\n        \"started_at\": \"2026-11-20T08:00:00.000000Z\",\n        \"expected_end_date\": \"2027-03-01\",\n        \"completed_at\": null,\n        \"needs_review\": true\n      }\n    ],\n    \"meta\": {\n      \"current_page\": 1,\n      \"last_page\": 1,\n      \"total\": 2,\n      \"counts\": {\n        \"all\": 4,\n        \"executing\": 2,\n        \"pending\": 1,\n        \"completed\": 1\n      }\n    }\n  },\n  \"message\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Show Project",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/projects/14",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "projects",
+                "14"
+              ]
+            },
+            "description": "Institution only, own projects (else 403). The project page (21.png).\n\n`stages` = the 4-step stepper: `accepted` → `started` → `executing` → `delivered`, each `{key, done, date}`. `current_stage` = first step not done (`delivered` once completed).\n\n`start_request` (null until the provider submits) feeds the \"طلب جديد من مقدّم الخدمة\" card (show it when `status = pending`) and the side card's proposed start date.\n\n`start_checklist`: the 5 fixed items, in display order. `can_edit` is true only while the project is `pending`; tick with PUT /institution/projects/{id}/checklist/{key}. Approving the start (next endpoint batch) requires `is_complete`."
+          },
+          "response": [
+            {
+              "name": "200 OK (pending)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects/14",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects",
+                    "14"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 14,\n    \"reference_number\": \"PRJ-2026-0014\",\n    \"title\": \"ترميم مدرسة خان يونس\",\n    \"status\": \"pending\",\n    \"tender\": {\n      \"id\": 52,\n      \"title\": \"ترميم مدرسة خان يونس\",\n      \"reference_number\": \"TEN-2026-0052\"\n    },\n    \"category\": {\n      \"id\": 3,\n      \"name\": \"ترميم وإنشاءات\"\n    },\n    \"governorate\": {\n      \"id\": 4,\n      \"name\": \"خان يونس\"\n    },\n    \"area\": {\n      \"id\": 21,\n      \"name\": \"خان يونس البلد\"\n    },\n    \"contract_value\": 124500,\n    \"duration_days\": 102,\n    \"started_at\": null,\n    \"expected_end_date\": null,\n    \"completed_at\": null,\n    \"progress_percent\": 0,\n    \"tasks\": {\n      \"done\": 0,\n      \"total\": 0\n    },\n    \"stages\": [\n      {\n        \"key\": \"accepted\",\n        \"done\": true,\n        \"date\": \"2026-12-10T12:00:00.000000Z\"\n      },\n      {\n        \"key\": \"started\",\n        \"done\": false,\n        \"date\": null\n      },\n      {\n        \"key\": \"executing\",\n        \"done\": false,\n        \"date\": null\n      },\n      {\n        \"key\": \"delivered\",\n        \"done\": false,\n        \"date\": null\n      }\n    ],\n    \"current_stage\": \"started\",\n    \"needs_review\": true,\n    \"start_request\": {\n      \"id\": 9,\n      \"reference_number\": \"REQ-START-2026-0009\",\n      \"status\": \"pending\",\n      \"proposed_start_date\": \"2026-12-20\",\n      \"submitted_at\": \"2026-12-11T08:00:00.000000Z\",\n      \"response_due_at\": null\n    },\n    \"start_checklist\": {\n      \"items\": [\n        {\n          \"key\": \"team_attendance\",\n          \"label\": \"التحقق من حضور فريق الحرفيين المسجّل\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"site_handover_report\",\n          \"label\": \"اعتماد محضر استلام موقع العمل\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"execution_plan_review\",\n          \"label\": \"مراجعة خطة التنفيذ والبرنامج الزمني\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"materials_inspection\",\n          \"label\": \"فحص المواد والمعدات الموجودة في الموقع\",\n          \"checked\": false,\n          \"checked_at\": null,\n          \"checked_by\": null\n        },\n        {\n          \"key\": \"kickoff_meeting\",\n          \"label\": \"توثيق اجتماع بدء العمل مع الفريق\",\n          \"checked\": false,\n          \"checked_at\": null,\n          \"checked_by\": null\n        }\n      ],\n      \"done\": 3,\n      \"total\": 5,\n      \"is_complete\": false,\n      \"can_edit\": true\n    },\n    \"provider\": {\n      \"id\": 38,\n      \"name\": \"أحمد خالد\",\n      \"type\": \"craftsman\",\n      \"specialization\": \"نجارة\",\n      \"years_experience\": 12,\n      \"location\": \"خان يونس\",\n      \"bio\": \"نجار بخبرة 12 سنة.\",\n      \"photo_path\": null,\n      \"is_verified\": true,\n      \"avg_rating\": 4.3\n    },\n    \"created_at\": \"2026-12-10T12:00:00.000000Z\"\n  },\n  \"message\": \"\"\n}"
+            },
+            {
+              "name": "403 Another institution",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects/14",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects",
+                    "14"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"ليس لديك صلاحية للقيام بهذا الإجراء.\",\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Checklist Item",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/institution/projects/14/checklist/materials_inspection",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "institution",
+                "projects",
+                "14",
+                "checklist",
+                "materials_inspection"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"checked\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Institution only, own projects. Tick or untick one checklist item: `{ \"checked\": true|false }`.\n\nItem keys — start checklist (editable while `pending`): `team_attendance`, `site_handover_report`, `execution_plan_review`, `materials_inspection`, `kickoff_meeting`.\nHandover checklist (editable while `delivery`, used by the handover page later): `contract_works_done`, `previous_notes_resolved`, `as_built_drawings_review`, `manuals_warranties_review`, `final_committee_report`, `final_payment_release`.\n\nReturns the whole checklist of that phase so the UI can re-render. Ticking an already ticked item keeps its original who/when; unticking clears them. Wrong project status → 409, unknown key → 404."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects/14/checklist/materials_inspection",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects",
+                    "14",
+                    "checklist",
+                    "materials_inspection"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"checked\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"phase\": \"start\",\n    \"checklist\": {\n      \"items\": [\n        {\n          \"key\": \"team_attendance\",\n          \"label\": \"التحقق من حضور فريق الحرفيين المسجّل\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"site_handover_report\",\n          \"label\": \"اعتماد محضر استلام موقع العمل\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"execution_plan_review\",\n          \"label\": \"مراجعة خطة التنفيذ والبرنامج الزمني\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"materials_inspection\",\n          \"label\": \"فحص المواد والمعدات الموجودة في الموقع\",\n          \"checked\": true,\n          \"checked_at\": \"2026-12-11T09:30:00.000000Z\",\n          \"checked_by\": {\n            \"id\": 7,\n            \"name\": \"مؤسسة البنيان\"\n          }\n        },\n        {\n          \"key\": \"kickoff_meeting\",\n          \"label\": \"توثيق اجتماع بدء العمل مع الفريق\",\n          \"checked\": false,\n          \"checked_at\": null,\n          \"checked_by\": null\n        }\n      ],\n      \"done\": 4,\n      \"total\": 5,\n      \"is_complete\": false,\n      \"can_edit\": true\n    }\n  },\n  \"message\": \"تم تحديث قائمة التحقق.\"\n}"
+            },
+            {
+              "name": "409 Already started",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects/14/checklist/materials_inspection",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects",
+                    "14",
+                    "checklist",
+                    "materials_inspection"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"checked\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"لا يمكن تعديل قائمة التحقق قبل البدء إلا والمشروع بانتظار التأكيد.\",\n  \"errors\": []\n}"
+            },
+            {
+              "name": "404 Unknown item",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/institution/projects/14/checklist/materials_inspection",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "institution",
+                    "projects",
+                    "14",
+                    "checklist",
+                    "materials_inspection"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"checked\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"message\": \"بند قائمة التحقق غير موجود.\",\n  \"errors\": []\n}"
+            }
+          ]
         }
       ]
     },
